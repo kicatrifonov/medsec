@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Основы информационной безопасности в здравоохранении</title>
+<style>
+:root{
+  --primary:#1B3B6F;
+  --primary-dark:#102847;
+  --accent:#2F6FA8;
+  --cyan:#2A9DBF;
+  --green:#1F9D75;
+  --green-soft:#ECFDF3;
+  --danger:#D94841;
+  --danger-soft:#FFF1F1;
+  --amber:#F59E0B;
+  --amber-soft:#FFF8E6;
+  --ink:#172033;
+  --muted:#64748B;
+  --line:#D8E5F0;
+  --bg:#F5FAFD;
+  --shadow:0 24px 70px rgba(16,40,71,.18);
+  --card-shadow:0 14px 34px rgba(16,40,71,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 8% 12%, rgba(42,157,191,.12), transparent 28%),
+    radial-gradient(circle at 90% 84%, rgba(245,158,11,.10), transparent 30%),
+    linear-gradient(135deg,#fff 0%, var(--bg) 100%);
+  overflow-x:hidden;
+}
+body:before{
+  content:"";
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:
+    linear-gradient(rgba(27,59,111,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(27,59,111,.04) 1px, transparent 1px);
+  background-size:34px 34px;
+}
+.deck{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:12px 16px 92px}
+.top{width:min(1280px,100%);display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;text-transform:uppercase;letter-spacing:.03em;color:var(--primary-dark);font-size:14px}
+.brand i{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:22px;color:#fff;background:linear-gradient(135deg,var(--primary),var(--cyan));box-shadow:0 10px 24px rgba(42,157,191,.22)}
+.counter{font-size:15px;font-weight:800;color:var(--muted);background:rgba(255,255,255,.82);border:1px solid var(--line);padding:10px 14px;border-radius:999px}
+.viewport{width:min(1280px,calc(100vw - 32px));height:min(calc((100vw - 32px)*9/16),calc(100svh - 154px),720px);aspect-ratio:16/9;position:relative;border-radius:28px;overflow:hidden;box-shadow:var(--shadow);background:#fff;border:1px solid rgba(216,229,240,.92)}
+.slide{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:26px 34px 20px;opacity:0;transform:translateX(42px) scale(.988);pointer-events:none;transition:opacity .3s ease, transform .3s ease;background:radial-gradient(circle at 84% 18%, rgba(42,157,191,.10), transparent 24%),radial-gradient(circle at 12% 88%, rgba(245,158,11,.07), transparent 26%),linear-gradient(180deg,#fff 0%, #FAFCFF 100%);overflow:hidden}
+.slide.active{opacity:1;transform:translateX(0) scale(1);pointer-events:auto;z-index:2}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+.kicker{margin:0 0 5px;color:var(--cyan);font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.10em}
+h1,h2,h3,p{margin:0}
+h1,h2{color:var(--primary);line-height:1.03;letter-spacing:-.04em}
+h1{font-size:clamp(36px,4.15vw,60px)}
+h2{font-size:clamp(29px,3.0vw,43px)}
+.sub{margin-top:7px;color:#3A4962;font-size:clamp(15px,1.30vw,19px);line-height:1.28;font-weight:650}
+.sicon{min-width:64px;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:31px;color:#fff;background:linear-gradient(135deg,var(--primary),var(--cyan));box-shadow:0 16px 32px rgba(42,157,191,.20)}
+.content{min-height:0;display:grid;align-content:start;gap:12px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}
+.content::-webkit-scrollbar{width:8px}
+.content::-webkit-scrollbar-thumb{background:rgba(27,59,111,.25);border-radius:999px}
+
+.grid,.hero,.stats-grid,.roles-grid,.warning-grid,.mistakes-grid,.checklist,.incident-flow,.takeaways,.compare,.info-columns,.risk-bars,.flow,.ecosystem,.cia-wrap,.impact-grid,.compare{
+  display:grid;gap:12px
+}
+.grid.two{grid-template-columns:1fr 1fr}
+.grid.three{grid-template-columns:repeat(3,1fr)}
+.hero{grid-template-columns:1fr 1fr}
+.stats-grid{grid-template-columns:repeat(4,1fr)}
+.roles-grid{grid-template-columns:repeat(4,1fr)}
+.warning-grid,.mistakes-grid,.checklist{grid-template-columns:repeat(3,1fr)}
+.incident-flow{grid-template-columns:repeat(5,1fr)}
+.takeaways{grid-template-columns:repeat(4,1fr)}
+.info-columns{grid-template-columns:repeat(3,1fr)}
+.compare{grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch}
+.risk-bars{gap:10px}
+.flow{grid-template-columns:repeat(5,1fr)}
+.ecosystem{position:relative;min-height:330px;place-items:center}
+.cia-wrap{place-items:center}
+
+.card,.visual,.stat-card,.role-card,.warn-card,.mistake-card,.check-item,.incident-card,.take-card,.mini-card,.compare-card,.info-col{
+  background:rgba(255,255,255,.94);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:16px 18px;
+  box-shadow:var(--card-shadow);
+  position:relative;
+  overflow:hidden;
+}
+.card:before,.stat-card:before,.role-card:before,.warn-card:before,.mistake-card:before,.check-item:before,.incident-card:before,.take-card:before,.mini-card:before,.compare-card:before,.info-col:before{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--primary),var(--cyan))
+}
+.card.red:before,.warn-card:before,.mistake-card:before,.compare-card.bad:before{background:linear-gradient(90deg,var(--danger),var(--amber))}
+.card.green:before,.compare-card.good:before{background:linear-gradient(90deg,var(--green),#54d49c)}
+
+.visual{
+  background:linear-gradient(135deg,var(--primary),var(--cyan));
+  color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+}
+.visual h3,.visual p{color:#fff}
+.visual h3{font-size:22px;line-height:1.15}
+.visual-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.visual-grid span{min-height:60px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25)}
+
+.card h3,.stat-card b,.role-card b,.warn-card b,.mistake-card b,.check-item b,.incident-card b,.take-card b,.mini-card b,.compare-card b,.info-col h3{
+  display:block;color:var(--primary-dark);font-size:17px;line-height:1.18;margin-bottom:7px
+}
+p,li,.note,.alert,.callout,.stat-card p,.role-card p,.warn-card p,.mistake-card p,.check-item p,.incident-card p,.take-card p,.mini-card p,.compare-card p,.info-col li{
+  font-size:14px;line-height:1.3;color:#324154;font-weight:620
+}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+li{position:relative;padding-left:19px}
+li:before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:999px;background:var(--cyan);box-shadow:0 0 0 4px rgba(42,157,191,.10)}
+.red li:before{background:var(--danger);box-shadow:0 0 0 4px rgba(217,72,65,.10)}
+.note,.alert{border-radius:16px;padding:10px 12px;font-weight:800}
+.note{background:linear-gradient(135deg,#EEF7FB,#fff);border:1px solid #D1EAF2;color:#0F5E74}
+.alert{background:linear-gradient(135deg,var(--danger-soft),#fff);border:1px solid #FFD2D2;color:#A61B14}
+.callout{border-radius:18px;padding:12px 15px;background:linear-gradient(135deg,var(--primary),var(--cyan));color:#fff;font-weight:800}
+.callout *,.callout{color:#fff}
+.danger-bg{background:linear-gradient(135deg,var(--danger),var(--amber))}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips b{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12.5px;background:#EEF7FB;color:#0F5E74;border:1px solid #D1EAF2}
+.chips .danger{background:var(--danger-soft);color:#A61B14;border-color:#FFD2D2}
+.owner{margin-top:14px;display:inline-flex;font-size:15px;font-weight:800;color:#324154;background:rgba(255,255,255,.82);border:1px solid var(--line);padding:10px 14px;border-radius:14px}
+
+/* diagrams */
+.eco-center{
+  width:220px;height:220px;border-radius:999px;display:grid;place-items:center;text-align:center;
+  background:linear-gradient(135deg,var(--primary),var(--cyan));color:#fff;font-size:62px;font-weight:900;box-shadow:0 18px 40px rgba(42,157,191,.22);position:relative
+}
+.eco-center span{position:absolute;bottom:42px;left:24px;right:24px;font-size:18px;line-height:1.15}
+.eco-node{
+  position:absolute;min-width:170px;max-width:190px;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:var(--card-shadow);text-align:center;font-size:13px;font-weight:800;color:var(--primary-dark)
+}
+.eco-node:before{content:"";position:absolute;top:50%;left:50%;width:1px;height:1px}
+.n1{top:0;left:calc(50% - 85px)}
+.n2{top:36px;right:20px}
+.n3{top:138px;right:0}
+.n4{bottom:46px;right:12px}
+.n5{bottom:0;left:calc(50% - 85px)}
+.n6{bottom:46px;left:12px}
+.n7{top:138px;left:0}
+.n8{top:36px;left:20px}
+
+.cia-triangle{position:relative;width:680px;max-width:100%;height:240px}
+.cia-triangle:before{
+  content:"";position:absolute;left:50%;top:16px;transform:translateX(-50%);
+  width:0;height:0;border-left:220px solid transparent;border-right:220px solid transparent;border-bottom:190px solid rgba(47,111,168,.10)
+}
+.cia-node{
+  position:absolute;width:240px;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:var(--card-shadow);text-align:center
+}
+.cia-node.top{top:0;left:50%;transform:translateX(-50%)}
+.cia-node.left{bottom:0;left:40px}
+.cia-node.right{bottom:0;right:40px}
+.cia-node b{display:block;margin-bottom:6px;color:var(--primary-dark);font-size:16px}
+
+.info-col{padding-top:18px}
+.info-col h3{font-size:17px}
+
+.risk-bars div{display:grid;grid-template-columns:220px 1fr;align-items:center;gap:12px}
+.risk-bars span{font-size:13px;font-weight:800;color:var(--primary-dark)}
+.risk-bars i{display:block;height:14px;border-radius:999px;background:linear-gradient(90deg,var(--amber),var(--danger));box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+
+.compare-card,.mini-card,.stat-card,.role-card,.warn-card,.mistake-card,.check-item,.incident-card,.take-card{transition:transform .18s ease, box-shadow .18s ease}
+.compare-card:hover,.mini-card:hover,.stat-card:hover,.role-card:hover,.warn-card:hover,.mistake-card:hover,.check-item:hover,.incident-card:hover,.take-card:hover{
+  transform:translateY(-2px);box-shadow:0 18px 38px rgba(16,40,71,.14)
+}
+.compare-arrow{display:grid;place-items:center;font-size:28px;font-weight:900;color:var(--amber)}
+.flow-step{
+  background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--card-shadow);position:relative
+}
+.flow-step:before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--primary),var(--cyan))}
+.flow-step b{display:block;margin-bottom:7px;color:var(--primary-dark);font-size:17px}
+.flow-step:after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--amber);font-weight:900}
+.flow-step:last-child:after{display:none}
+
+.warning-grid .warn-card,.mistakes-grid .mistake-card,.checklist .check-item,.incident-flow .incident-card,.takeaways .take-card,.roles-grid .role-card{background:#fff}
+
+.foot{display:flex;justify-content:space-between;gap:8px;padding-top:7px;border-top:1px solid rgba(216,229,240,.82);color:var(--muted);font-size:11px;line-height:1.2;font-weight:800}
+.progress{width:min(1280px,100%);margin-top:8px}
+.bar{height:6px;background:rgba(27,59,111,.10);border-radius:999px;overflow:hidden;border:1px solid rgba(216,229,240,.82)}
+.fill{height:100%;width:10%;background:linear-gradient(90deg,var(--primary),var(--cyan));transition:width .25s}
+.nav{position:fixed;z-index:5;left:50%;bottom:12px;transform:translateX(-50%);width:min(900px,calc(100% - 28px));display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:8px 10px;border-radius:999px;background:rgba(255,255,255,.86);border:1px solid rgba(216,229,240,.95);box-shadow:0 18px 50px rgba(27,59,111,.18);backdrop-filter:blur(16px)}
+.nav button{border:0;padding:12px 17px;border-radius:999px;font-size:14px;font-weight:900;cursor:pointer;white-space:nowrap;color:#fff;background:linear-gradient(135deg,var(--primary),var(--cyan));box-shadow:0 10px 24px rgba(42,157,191,.16)}
+.nav button:disabled{opacity:.42;cursor:not-allowed}
+.dots{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
+.dot{width:10px;height:10px;border:0;border-radius:999px;padding:0;background:rgba(27,59,111,.22);cursor:pointer;transition:width .2s ease, background .2s ease}
+.dot.active{width:30px;background:var(--cyan)}
+
+@media(max-width:980px){
+  .deck{padding:14px 12px 118px}
+  .top{align-items:flex-start;flex-direction:column}
+  .viewport{width:min(100%,calc(100vw - 24px));height:auto;max-height:none;overflow:visible;box-shadow:none;border:0;background:transparent}
+  .slide{display:none;position:relative;min-height:auto;overflow:visible;padding:24px 16px 20px;border-radius:24px;border:1px solid var(--line);box-shadow:var(--shadow)}
+  .slide.active{display:grid}
+  .head{grid-template-columns:1fr}
+  .content{overflow:visible}
+  .hero,.stats-grid,.grid.two,.grid.three,.roles-grid,.warning-grid,.mistakes-grid,.checklist,.incident-flow,.takeaways,.info-columns,.compare,.flow{grid-template-columns:1fr}
+  .compare-arrow{display:none}
+  .flow-step:after{display:none}
+  .ecosystem{min-height:auto;grid-template-columns:1fr;gap:12px}
+  .eco-center{width:100%;height:auto;border-radius:24px;padding:22px 16px;font-size:48px}
+  .eco-center span{position:static;display:block;margin-top:10px}
+  .eco-node{position:static;min-width:auto;max-width:none}
+  .cia-triangle{height:auto;width:100%;display:grid;grid-template-columns:1fr;gap:12px}
+  .cia-triangle:before{display:none}
+  .cia-node{position:static;width:auto;transform:none !important}
+  .risk-bars div{grid-template-columns:1fr}
+  .nav{grid-template-columns:1fr 1fr;border-radius:28px;width:calc(100% - 20px);bottom:10px;padding:9px}
+  .dots{grid-column:1 / -1;order:-1}
+  .nav button{width:100%}
+  h1{font-size:34px}
+  h2{font-size:29px}
+  .sub{font-size:18px}
+  p,li,.note,.alert,.callout,.stat-card p,.role-card p,.warn-card p,.mistake-card p,.check-item p,.incident-card p,.take-card p,.mini-card p,.compare-card p,.info-col li{font-size:16px}
+}
+@media(max-width:560px){
+  .brand{font-size:12px}
+  .card,.visual,.stat-card,.role-card,.warn-card,.mistake-card,.check-item,.incident-card,.take-card,.mini-card,.compare-card,.info-col,.flow-step{padding:14px;border-radius:16px}
+  .dot.active{width:22px}
+  h1{font-size:31px}
+  h2{font-size:27px}
+  .sub{font-size:17px}
+}
+</style>
+</head>
+<body>
+<main class="deck">
+  <div class="top">
+    <div class="brand"><i>🛡️</i><span>ИБ в здравоохранении · основы</span></div>
+    <div class="counter"><span id="currentNum">1</span> / <span id="totalNum">16</span></div>
+  </div>
+  <section class="viewport" aria-live="polite">
+    
+    <article class="slide active" data-title="Основы информационной безопасности в здравоохранении">
+      <header class="head">
+        <div>
+          <p class="kicker">Слайд 01 · титульный</p>
+          <h1>Основы информационной безопасности в здравоохранении</h1>
+          <p class="sub">Базовые принципы защиты данных, систем и сотрудников в медицинской организации</p>
+        </div>
+        <div class="sicon">🛡️</div>
+      </header>
+      <div class="content">
+        <div class="hero">
+          <div class="visual">
+            <div class="visual-grid">
+              <span>🛡️</span><span>⚕️</span><span>💻</span>
+              <span>🔒</span><span>📄</span><span>👥</span>
+            </div>
+            <h3>Защита информации — часть безопасности пациента и устойчивой работы клиники</h3>
+            <p>Информационная безопасность в медицине — это не только компьютеры и пароли. Это защита медицинской тайны, непрерывности лечения, цифровых сервисов и доверия пациентов.</p>
+          </div>
+          <div class="card">
+            <h3>🎯 О чём эта презентация</h3>
+            <ul>
+              <li>Что такое информационная безопасность и почему она критична для здравоохранения.</li>
+              <li>Какие данные и системы нужно защищать в медицинской организации.</li>
+              <li>Какие угрозы встречаются чаще всего и почему сотрудники играют ключевую роль.</li>
+              <li>Как действовать безопасно в ежедневной работе и что делать при инциденте.</li>
+            </ul>
+            <div class="chips"><b>🔒 конфиденциальность</b><b>✅ целостность</b><b>⏱ доступность</b><b class="danger">⚠️ угрозы</b></div>
+            <div class="owner">[ФИО] · [Организация] · 2026</div>
+          </div>
+        </div>
+        </div>
+      <footer class="foot"><span>Основы информационной безопасности в здравоохранении</span><span>Слайд 1 / 16</span></footer>
+    </article>
+    
+    <article class="slide" data-title="Почему информационная безопасность особенно важна в медицине">
+      <header class="head">
+        <div>
+          <p class="kicker">Слайд 02 · почему это важно</p>
+          <h2>Почему информационная безопасность особенно важна в медицине</h2>
+          <p class="sub">Медицинская организация обрабатывает одни из самых чувствительных данных, а любая остановка цифровых систем сразу влияет на лечение и работу персонала.</p>
+        </div>
+        <div class="sicon">🏥</div>
+      </header>
+      <div class="content">
+        <div class="stats-grid">
+          <div class="stat-card"><b>👤 Чувствительные данные</b><p>ФИО, контакты, полисы, диагнозы, анализы, истории болезни — это персональные и специальные категории данных.</p></div>
+          <div class="stat-card"><b>🩺 Влияние на помощь</b><p>Если недоступны МИС, ЭМК или лабораторные системы, срывается приём, оформление, назначения и маршрутизация пациента.</p></div>
+          <div class="stat-card"><b>📉 Риски для репутации</b><p>Утечка данных подрывает доверие пациентов, партнёров и контролирующих органов.</p></div>
+          <div class="stat-card"><b>⚖️ Правовые последствия</b><p>За нарушения возможны проверки, штрафы, дисциплинарные меры и иные виды ответственности.</p></div>
+        </div>
+        <div class="grid two">
+          <div class="card"><h3>📌 Почему медицина — особая сфера</h3><ul>
+            <li>Работа с медицинской тайной и персональными данными — ежедневно.</li>
+            <li>Высокая цена ошибки: страдают не только процессы, но и пациенты.</li>
+            <li>Большое число сотрудников с доступом к разным системам и документам.</li>
+          </ul></div>
+          <div class="card red"><h3>🚨 Ключевой вывод</h3><div class="alert">Защита информации в здравоохранении — это часть качества медицинской помощи и безопасности пациента.</div></div>
+        </div>
+        </div>
+      <footer class="foot"><span>Основы информационной безопасности в здравоохранении</span><span>Слайд 2 / 16</span></footer>
+    </article>
+    
+    <article class="slide" data-title="Цифровое здравоохранение: что именно мы защищаем">
+      <header class="head">
+        <div>
+          <p class="kicker">Слайд 03 · цифровая среда</p>
+          <h2>Цифровое здравоохранение: что именно мы защищаем</h2>
+          <p class="sub">Современная медицинская организация — это не один компьютер, а целая экосистема цифровых сервисов, каналов обмена и устройств.</p>
+        </div>
+        <div class="sicon">🌐</div>
+      </header>
+      <div class="content">
+        <div class="ecosystem">
+          <div class="eco-center">🏥<span>Медицинская организация</span></div>
+          <div class="eco-node n1">МИС / ЭМК</div>
+          <div class="eco-node n2">Лабораторные системы</div>
+          <div class="eco-node n3">Телемедицина</div>
+          <div class="eco-node n4">Корпоративная почта</div>
+          <div class="eco-node n5">СЭД / отчётность</div>
+          <div class="eco-node n6">Серверы и сеть</div>
+          <div class="eco-node n7">Рабочие места сотрудников</div>
+          <div class="eco-node n8">Принтеры и бумажные документы</div>
+        </div>
+        <div class="callout">Чем больше цифровых сервисов, тем выше требования к защите: нужны правила доступа, защита каналов связи, резервирование, контроль действий и обучение персонала.</div>
+        </div>
+      <footer class="foot"><span>Основы информационной безопасности в здравоохранении</span><span>Слайд 3 / 16</span></footer>
+    </article>
+    
+    <article class="slide" data-title="Что такое информационная безопасность">
+      <header class="head">
+        <div>
+          <p class="kicker">Слайд 04 · базовое определение</p>
+          <h2>Что такое информационная безопасность</h2>
+          <p class="sub">Информационная безопасность — это состояние защищённости информации и информационных ресурсов от угроз, нарушающих их нормальное использование.</p>
+        </div>
+        <div class="sicon">📘</div>
+      </header>
+      <div class="content">
+        <div class="grid two">
+          <div class="card">
+            <h3>📌 Практически это означает защиту от:</h3>
+            <ul>
+              <li>Несанкционированного доступа к данным и системам.</li>
+              <li>Уничтожения, изменения или подмены информации.</li>
+              <li>Блокирования доступа к ресурсам и системам.</li>
+              <li>Утечек через сотрудников, устройства, письма и каналы обмена.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>🎯 Цель ИБ в медорганизации</h3>
+            <div class="note">Обеспечить, чтобы нужный сотрудник получил доступ к нужной информации в нужное время — и только в пределах своих полномочий.</div>
+            <p>ИБ должна помогать работе, а не мешать ей: защита должна быть встроена в процессы лечения, регистрации, диагностики и обмена информацией.</p>
+          </div>
+        </div>
+        </div>
+      <footer class="foot"><span>Основы информационной безопасности в здравоохранении</span><span>Слайд 4 / 16</span></footer>
+    </article>
+    
+    <article class="slide" data-title="Три базовых принципа ИБ: конфиденциальность, целостность, доступность">
+      <header class="head">
+        <div>
+          <p class="kicker">Слайд 05 · три принципа</p>
+          <h2>Три базовых принципа ИБ: конфиденциальность, целостность, доступность</h2>
+          <p class="sub">Эти три принципа — основа любой системы защиты информации. Их часто обозначают как триаду CIA.</p>
+        </div>
+        <div class="sicon">🔺</div>
+      </header>
+      <div class="content">
+        <div class="cia-wrap">
+          <div class="cia-triangle">
+            <div class="cia-node top"><b>🔒 Конфиденциальность</b><p>Данные видят только уполномоченные лица.</p></div>
+            <div class="cia-node left"><b>✅ Целостность</b><p>Данные точны, не искажены и не изменены без оснований.</p></div>
+            <div class="cia-node right"><b>⏱ Доступность</b><p>Системы и данные доступны тогда, когда они нужны для работы.</p></div>
+          </div>
+        </div>
+        <div class="grid three">
+          <div class="mini-card"><b>Пример конфиденциальности</b><p>Регистратор не должен видеть то, что не нужно ему для работы, например подробности диагноза.</p></div>
+          <div class="mini-card"><b>Пример целостности</b><p>Результат анализа не должен быть случайно изменён, удалён или переписан.</p></div>
+          <div class="mini-card"><b>Пример доступности</b><p>Врач должен открыть карту пациента в нужный момент, а не ждать восстановления системы.</p></div>
+        </div>
+        </div>
+      <footer class="foot"><span>Основы информационной безопасности в здравоохранении</span><span>Слайд 5 / 16</span></footer>
+    </article>
+    
+    <article class="slide" data-title="Какие данные защищаются в медицинской организации">
+      <header class="head">
+        <div>
+          <p class="kicker">Слайд 06 · виды информации</p>
+          <h2>Какие данные защищаются в медицинской организации</h2>
+          <p class="sub">Не вся информация одинакова по чувствительности, но почти каждая категория требует внимания, учёта прав доступа и безопасного обращения.</p>
+        </div>
+        <div class="sicon">🗃️</div>
+      </header>
+      <div class="content">
+        <div class="info-columns">
+          <div class="info-col">
+            <h3>👤 Персональные данные</h3>
+            <ul>
+              <li>ФИО, дата рождения, адрес, телефон.</li>
+              <li>Паспорт, СНИЛС, полис ОМС/ДМС.</li>
+              <li>Контакты законных представителей.</li>
+            </ul>
+          </div>
+          <div class="info-col">
+            <h3>🩺 Медицинская информация</h3>
+            <ul>
+              <li>Диагнозы, анамнез, назначения, выписки.</li>
+              <li>Результаты анализов, исследований, снимков.</li>
+              <li>Факт обращения за медпомощью.</li>
+            </ul>
+          </div>
+          <div class="info-col">
+            <h3>🏢 Служебная информация</h3>
+            <ul>
+              <li>Отчёты, графики, закупки, внутренние документы.</li>
+              <li>Настройки систем, учётные записи, инструкции.</li>
+              <li>Финансовая и договорная информация.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout">Защищать нужно и бумажные документы, и электронные базы, и каналы передачи, и учётные записи, и сами рабочие места сотрудников.</div>
+        </div>
+      <footer class="foot"><span>Основы информационной безопасности в здравоохранении</span><span>Слайд 6 / 16</span></footer>
+    </article>
+    
+    <article class="slide" data-title="Почему медицинские организации — привлекательная цель для атак">
+      <header class="head">
+        <div>
+          <p class="kicker">Слайд 07 · почему это цель</p>
+          <h2>Почему медицинские организации — привлекательная цель для атак</h2>
+          <p class="sub">Для злоумышленников медорганизация интересна и как источник данных, и как объект для вымогательства, и как слабое звено в большом цифровом контуре.</p>
+        </div>
+        <div class="sicon">🎯</div>
+      </header>
+      <div class="content">
+        <div class="grid two">
+          <div class="card">
+            <h3>💡 Почему атакуют</h3>
+            <ul>
+              <li>Медицинские данные ценны и чувствительны.</li>
+              <li>Работа должна быть непрерывной — простои дорого обходятся.</li>
+              <li>Много пользователей, устройств, сервисов и подрядчиков.</li>
+              <li>Человеческий фактор остаётся главной слабостью.</li>
+            </ul>
+          </div>
+          <div class="card red">
+            <h3>📉 К чему это приводит</h3>
+            <ul>
+              <li>Утечки персональных данных и медтайны.</li>
+              <li>Блокировка систем, шифрование файлов, простой отделений.</li>
+              <li>Финансовые и репутационные потери.</li>
+              <li>Проверки, жалобы и усиление внутреннего контроля.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="risk-bars">
+          <div><span>Ценность данных</span><i style="width:92%"></i></div>
+          <div><span>Критичность процессов</span><i style="width:96%"></i></div>
+          <div><span>Роль человеческого фактора</span><i style="width:88%"></i></div>
+          <div><span>Цена простоя</span><i style="width:94%"></i></div>
+        </div>
+        </div>
+      <footer class="foot"><span>Основы информационной безопасности в здравоохранении</span><span>Слайд 7 / 16</span></footer>
+    </article>
+    
+    <article class="slide" data-title="Основные угрозы: внешние и внутренние">
+      <header class="head">
+        <div>
+          <p class="kicker">Слайд 08 · угрозы</p>
+          <h2>Основные угрозы: внешние и внутренние</h2>
+          <p class="sub">Угроза может прийти извне — через злоумышленника или вредоносную программу, а может возникнуть внутри — из-за ошибки, халатности или нарушения регламента.</p>
+        </div>
+        <div class="sicon">⚠️</div>
+      </header>
+      <div class="content">
+        <div class="grid two">
+          <div class="card red">
+            <h3>🌍 Внешние угрозы</h3>
+            <ul>
+              <li>Фишинг, поддельные письма, сайты и звонки.</li>
+              <li>Вирусы, трояны, программы-вымогатели.</li>
+              <li>Подбор паролей, эксплуатация уязвимостей.</li>
+              <li>Сетевые атаки, компрометация учётных записей.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>🏢 Внутренние угрозы</h3>
+            <ul>
+              <li>Передача логина и пароля коллегам.</li>
+              <li>Ошибочная отправка данных не тому адресату.</li>
+              <li>Использование личных флешек и почты.</li>
+              <li>Оставленный без блокировки компьютер.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="compare">
+          <div class="compare-card"><b>Внешний импульс</b><p>Письмо, звонок, вредоносный файл, атака на сервис.</p></div>
+          <div class="compare-arrow">→</div>
+          <div class="compare-card"><b>Внутренняя ошибка</b><p>Сотрудник открыл вложение, сообщил пароль, переслал данные.</p></div>
+          <div class="compare-arrow">→</div>
+          <div class="compare-card"><b>Инцидент</b><p>Утечка, заражение, блокировка, потеря доступа.</p></div>
+        </div>
+        </div>
+      <footer class="foot"><span>Основы информационной безопасности в здравоохранении</span><span>Слайд 8 / 16</span></footer>
+    </article>
+    
+    <article class="slide" data-title="Человеческий фактор — главный источник инцидентов">
+      <header class="head">
+        <div>
+          <p class="kicker">Слайд 09 · человеческий фактор</p>
+          <h2>Человеческий фактор — главный источник инцидентов</h2>
+          <p class="sub">Большинство инцидентов развивается не из-за «суперхакеров», а из-за обычных действий сотрудников: спешки, привычки, невнимательности и недостатка знаний.</p>
+        </div>
+        <div class="sicon">👥</div>
+      </header>
+      <div class="content">
+        <div class="mistakes-grid">
+          <div class="mistake-card"><b>🔑 Простые или повторяющиеся пароли</b><p>Один пароль для почты, МИС и других систем резко повышает риск компрометации.</p></div>
+          <div class="mistake-card"><b>🤝 Передача учётных данных</b><p>Даже «временно» или «по просьбе коллеги» — это нарушение.</p></div>
+          <div class="mistake-card"><b>📧 Открытие подозрительных вложений</b><p>Именно так часто запускается вредоносное ПО.</p></div>
+          <div class="mistake-card"><b>💾 Неучтённые носители</b><p>Личная флешка может принести вирус или стать источником утечки.</p></div>
+          <div class="mistake-card"><b>🔓 Незаблокированный экран</b><p>Любой проходящий может увидеть карту пациента или отправить письмо от вашего имени.</p></div>
+          <div class="mistake-card"><b>📱 Личные каналы связи</b><p>Передача данных через личную почту и мессенджеры не обеспечивает нужного уровня защиты.</p></div>
+        </div>
+        <div class="callout danger-bg">Главная защита от человеческого фактора — простые правила, постоянное внимание и готовность перепроверять сомнительные ситуации.</div>
+        </div>
+      <footer class="foot"><span>Основы информационной безопасности в здравоохранении</span><span>Слайд 9 / 16</span></footer>
+    </article>
+    
+    <article class="slide" data-title="Как развивается типичный инцидент">
+      <header class="head">
+        <div>
+          <p class="kicker">Слайд 10 · как развивается инцидент</p>
+          <h2>Как развивается типичный инцидент</h2>
+          <p class="sub">Многие серьёзные инциденты начинаются очень просто: одно письмо, один клик, один ввод пароля — и дальше проблема распространяется по организации.</p>
+        </div>
+        <div class="sicon">🔗</div>
+      </header>
+      <div class="content">
+        <div class="flow">
+          <div class="flow-step"><b>1. Контакт</b><p>Письмо, звонок, мессенджер, флешка, подозрительный файл.</p></div>
+          <div class="flow-step"><b>2. Ошибка</b><p>Сотрудник переходит по ссылке, открывает файл или сообщает данные.</p></div>
+          <div class="flow-step"><b>3. Компрометация</b><p>Злоумышленник получает доступ или запускается вредоносный код.</p></div>
+          <div class="flow-step"><b>4. Развитие</b><p>Кража данных, рассылка, шифрование, доступ к другим системам.</p></div>
+          <div class="flow-step"><b>5. Последствия</b><p>Простой, утечка, расследование, восстановление и ответственность.</p></div>
+        </div>
+        <div class="note">Разорвать цепочку проще всего в самом начале: не нажать, не открыть, не сообщить, не передать.</div>
+        </div>
+      <footer class="foot"><span>Основы информационной безопасности в здравоохранении</span><span>Слайд 10 / 16</span></footer>
+    </article>
+    
+    <article class="slide" data-title="Признаки подозрительной ситуации и возможного инцидента">
+      <header class="head">
+        <div>
+          <p class="kicker">Слайд 11 · красные флаги</p>
+          <h2>Признаки подозрительной ситуации и возможного инцидента</h2>
+          <p class="sub">Если сотрудник вовремя замечает красные флаги, у организации появляется шанс остановить проблему до серьёзных последствий.</p>
+        </div>
+        <div class="sicon">🚩</div>
+      </header>
+      <div class="content">
+        <div class="warning-grid">
+          <div class="warn-card"><b>📨 Странное письмо</b><p>Неизвестный отправитель, срочность, просьба перейти по ссылке или сообщить пароль.</p></div>
+          <div class="warn-card"><b>🌐 Поддельный сайт</b><p>Непривычный адрес, ошибки, неожиданный запрос логина и пароля.</p></div>
+          <div class="warn-card"><b>💻 Необычное поведение ПК</b><p>Зависания, самозапуск программ, всплывающие окна, неизвестные файлы.</p></div>
+          <div class="warn-card"><b>🔑 Проблемы с учёткой</b><p>Неожиданный сброс пароля, входы не в то время, письма от вашего имени.</p></div>
+          <div class="warn-card"><b>📄 Ошибка в передаче данных</b><p>Файл ушёл не тому получателю, распечатка оставлена без контроля.</p></div>
+          <div class="warn-card"><b>📱 Подозрительная просьба</b><p>«Срочно пришлите данные пациента», «дайте пароль», «скиньте файл в WhatsApp».</p></div>
+        </div>
+        <div class="callout">Правило простое: если что-то выглядит необычно, срочно или нелогично — остановитесь и уточните.</div>
+        </div>
+      <footer class="foot"><span>Основы информационной безопасности в здравоохранении</span><span>Слайд 11 / 16</span></footer>
+    </article>
+    
+    <article class="slide" data-title="Базовые меры защиты для каждого сотрудника">
+      <header class="head">
+        <div>
+          <p class="kicker">Слайд 12 · базовые меры</p>
+          <h2>Базовые меры защиты для каждого сотрудника</h2>
+          <p class="sub">Большую часть повседневых рисков можно снизить простыми действиями. Они не требуют глубоких технических знаний, но требуют дисциплины.</p>
+        </div>
+        <div class="sicon">🧰</div>
+      </header>
+      <div class="content">
+        <div class="checklist">
+          <div class="check-item"><b>✅ Использовать сложные и уникальные пароли</b><p>Не менее 12 символов, не повторять между системами.</p></div>
+          <div class="check-item"><b>✅ Не передавать учётные данные</b><p>Никому: ни коллегам, ни руководителю, ни ИТ по телефону.</p></div>
+          <div class="check-item"><b>✅ Блокировать рабочее место</b><p>Уходя даже на минуту — Win + L.</p></div>
+          <div class="check-item"><b>✅ Проверять письма и вложения</b><p>При сомнении не открывать, а уточнять по официальному каналу.</p></div>
+          <div class="check-item"><b>✅ Использовать только разрешённые системы и носители</b><p>Без личных флешек, почт и облаков для служебных данных.</p></div>
+          <div class="check-item"><b>✅ Сообщать о подозрительном</b><p>Любой странный файл, письмо, звонок или ошибка — повод уведомить ИТ/ИБ.</p></div>
+        </div>
+        </div>
+      <footer class="foot"><span>Основы информационной безопасности в здравоохранении</span><span>Слайд 12 / 16</span></footer>
+    </article>
+    
+    <article class="slide" data-title="Безопасная работа с данными, почтой и информационными системами">
+      <header class="head">
+        <div>
+          <p class="kicker">Слайд 13 · работа с данными и системами</p>
+          <h2>Безопасная работа с данными, почтой и информационными системами</h2>
+          <p class="sub">Информационная безопасность проявляется в рутине: как вы входите в систему, кому отправляете документы и где храните информацию.</p>
+        </div>
+        <div class="sicon">💼</div>
+      </header>
+      <div class="content">
+        <div class="grid two">
+          <div class="card">
+            <h3>📄 При работе с данными</h3>
+            <ul>
+              <li>Используйте только минимально необходимый объём информации.</li>
+              <li>Не храните данные пациентов на личных устройствах.</li>
+              <li>Не оставляйте документы и экраны открытыми для посторонних.</li>
+              <li>Проверяйте получателя и канал передачи перед отправкой.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>📧 При работе с почтой и системами</h3>
+            <ul>
+              <li>Не переходите по ссылкам из подозрительных писем.</li>
+              <li>Не используйте несанкционированные сервисы обмена файлами.</li>
+              <li>Работайте только под своей учётной записью.</li>
+              <li>Соблюдайте регламенты организации и ограничения по доступу.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="compare">
+          <div class="compare-card good"><b>Можно</b><p>МИС, корпоративная почта, утверждённый СЭД, служебные процессы по регламенту.</p></div>
+          <div class="compare-arrow">vs</div>
+          <div class="compare-card bad"><b>Нельзя</b><p>Личный Gmail, Telegram/WhatsApp для ПДн, чужая учётка, фото документов на телефон.</p></div>
+        </div>
+        </div>
+      <footer class="foot"><span>Основы информационной безопасности в здравоохранении</span><span>Слайд 13 / 16</span></footer>
+    </article>
+    
+    <article class="slide" data-title="Что делать при инциденте или подозрении на него">
+      <header class="head">
+        <div>
+          <p class="kicker">Слайд 14 · если что-то случилось</p>
+          <h2>Что делать при инциденте или подозрении на него</h2>
+          <p class="sub">Правильные действия в первые минуты часто важнее, чем попытка «быстро самому всё исправить».</p>
+        </div>
+        <div class="sicon">📢</div>
+      </header>
+      <div class="content">
+        <div class="incident-flow">
+          <div class="incident-card"><b>1. Остановиться</b><p>Прекратить подозрительные действия: не открывать дальше файлы, не продолжать пересылку.</p></div>
+          <div class="incident-card"><b>2. Зафиксировать</b><p>Что произошло, когда, на каком устройстве, что именно вы заметили.</p></div>
+          <div class="incident-card"><b>3. Сообщить</b><p>Непосредственному руководителю, ответственному за ИБ и/или в ИТ-службу.</p></div>
+          <div class="incident-card"><b>4. Не скрывать</b><p>Не удалять файлы, письма, переписку и не «подчищать» следы.</p></div>
+          <div class="incident-card"><b>5. Следовать инструкциям</b><p>Действовать по регламенту организации и указаниям специалистов.</p></div>
+        </div>
+        <div class="alert">Лучше сообщить о ложной тревоге, чем пропустить реальный инцидент или попытаться скрыть ошибку.</div>
+        </div>
+      <footer class="foot"><span>Основы информационной безопасности в здравоохранении</span><span>Слайд 14 / 16</span></footer>
+    </article>
+    
+    <article class="slide" data-title="Кто отвечает за информационную безопасность">
+      <header class="head">
+        <div>
+          <p class="kicker">Слайд 15 · роли и ответственность</p>
+          <h2>Кто отвечает за информационную безопасность</h2>
+          <p class="sub">ИБ — это не задача одного отдела. Это совместная система ответственности, где у каждого есть своя роль.</p>
+        </div>
+        <div class="sicon">👨‍👩‍👧‍👦</div>
+      </header>
+      <div class="content">
+        <div class="roles-grid">
+          <div class="role-card"><b>🏢 Руководство</b><p>Организует систему ИБ, утверждает правила, выделяет ресурсы, контролирует исполнение.</p></div>
+          <div class="role-card"><b>💻 ИТ-служба</b><p>Поддерживает инфраструктуру, доступность сервисов, обновления, резервирование и техническую защиту.</p></div>
+          <div class="role-card"><b>🛡️ Специалисты по ИБ</b><p>Разрабатывают правила, контролируют соблюдение, расследуют инциденты, обучают персонал.</p></div>
+          <div class="role-card"><b>🧑‍⚕️ Каждый сотрудник</b><p>Соблюдает регламенты, защищает учётные данные, не передаёт информацию без оснований и сообщает о рисках.</p></div>
+        </div>
+        <div class="callout">ИБ работает только тогда, когда правила понятны, процессы выстроены, а сотрудники не игнорируют свою повседневную роль в защите информации.</div>
+        </div>
+      <footer class="foot"><span>Основы информационной безопасности в здравоохранении</span><span>Слайд 15 / 16</span></footer>
+    </article>
+    
+    <article class="slide" data-title="Главные выводы по теме">
+      <header class="head">
+        <div>
+          <p class="kicker">Слайд 16 · итоги</p>
+          <h2>Главные выводы по теме</h2>
+          <p class="sub">Информационная безопасность в здравоохранении начинается с базовых знаний и ежедневной дисциплины, а не только с технологий.</p>
+        </div>
+        <div class="sicon">✅</div>
+      </header>
+      <div class="content">
+        <div class="takeaways">
+          <div class="take-card"><b>1. Информация в медицине особенно чувствительна</b><p>Здесь защищаются не только данные, но и лечение, процессы и доверие пациентов.</p></div>
+          <div class="take-card"><b>2. Основа ИБ — CIA</b><p>Конфиденциальность, целостность и доступность должны соблюдаться одновременно.</p></div>
+          <div class="take-card"><b>3. Главные риски — угрозы + человеческий фактор</b><p>Фишинг, ошибки, слабые пароли и несанкционированные каналы остаются типовыми причинами инцидентов.</p></div>
+          <div class="take-card"><b>4. Каждый сотрудник — часть системы защиты</b><p>Сомневаетесь — остановитесь, уточните и сообщите. Это лучшее поведение с точки зрения ИБ.</p></div>
+        </div>
+        <div class="callout danger-bg">Следующие темы для углубления: правовая база, угрозы ИБ, работа с информационными системами, защита ПДн, фишинг, реагирование на инциденты и ответственность.</div>
+        </div>
+      <footer class="foot"><span>Основы информационной безопасности в здравоохранении</span><span>Слайд 16 / 16</span></footer>
+    </article>
+    
+  </section>
+  <div class="progress"><div class="bar"><div class="fill" id="progressFill"></div></div></div>
+</main>
+
+<nav class="nav" aria-label="Навигация по слайдам">
+  <button id="prevBtn" type="button">← Предыдущий</button>
+  <div class="dots" id="dots"></div>
+  <button id="nextBtn" type="button">Следующий →</button>
+</nav>
+
+<script>
+(function(){
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const dotsWrap = document.getElementById('dots');
+  const currentNum = document.getElementById('currentNum');
+  const totalNum = document.getElementById('totalNum');
+  const progressFill = document.getElementById('progressFill');
+  let current = 0;
+  let touchStartX = 0;
+
+  totalNum.textContent = slides.length;
+
+  const dots = slides.map((slide, index) => {
+    const dot = document.createElement('button');
+    dot.className = 'dot';
+    dot.type = 'button';
+    dot.setAttribute('aria-label', 'Перейти к слайду ' + (index + 1));
+    dot.addEventListener('click', () => goTo(index));
+    dotsWrap.appendChild(dot);
+    return dot;
+  });
+
+  function goTo(index) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('active', i === current);
+      if (i === current) {
+        const content = slide.querySelector('.content');
+        if (content) content.scrollTop = 0;
+      }
+    });
+    dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+    currentNum.textContent = current + 1;
+    progressFill.style.width = (((current + 1) / slides.length) * 100).toFixed(2) + '%';
+    document.title = (current + 1) + '/' + slides.length + ' · ' + (slides[current].dataset.title || 'Презентация');
+  }
+
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+
+  document.addEventListener('keydown', (e) => {
+    const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault();
+      goTo(current + 1);
+    }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      goTo(current - 1);
+    }
+    if (e.key === 'Home') goTo(0);
+    if (e.key === 'End') goTo(slides.length - 1);
+  });
+
+  document.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, {passive:true});
+
+  document.addEventListener('touchend', (e) => {
+    const delta = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(delta) > 55) goTo(current + (delta < 0 ? 1 : -1));
+  }, {passive:true});
+
+  goTo(0);
+})();
+</script>
+</body>
+</html>
