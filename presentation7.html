@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Инциденты информационной безопасности и порядок реагирования</title>
+<style>
+:root{
+  --primary:#1B3B6F;
+  --primary-dark:#102847;
+  --accent:#2563EB;
+  --teal:#0F766E;
+  --teal-soft:#E8FBF8;
+  --amber:#D97706;
+  --amber-soft:#FFF7ED;
+  --danger:#C62828;
+  --danger-soft:#FFF1F1;
+  --green:#1F9D75;
+  --green-soft:#ECFDF3;
+  --ink:#172033;
+  --muted:#64748B;
+  --line:#D9E5F0;
+  --bg:#F5F8FD;
+  --shadow:0 24px 70px rgba(16,40,71,.18);
+  --card-shadow:0 14px 34px rgba(16,40,71,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 8% 12%, rgba(37,99,235,.10), transparent 28%),
+    radial-gradient(circle at 90% 84%, rgba(217,119,6,.08), transparent 28%),
+    linear-gradient(135deg,#fff 0%, var(--bg) 100%);
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background-image:
+    linear-gradient(rgba(27,59,111,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(27,59,111,.04) 1px, transparent 1px);
+  background-size:34px 34px;
+  z-index:0;
+}
+.deck{
+  position:relative;
+  z-index:1;
+  min-height:100svh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:12px 16px 92px;
+}
+.top{
+  width:min(1280px,100%);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  margin-bottom:10px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+  color:var(--primary-dark);
+  font-size:14px;
+}
+.brand i{
+  width:44px;height:44px;border-radius:14px;
+  display:grid;place-items:center;
+  font-style:normal;font-size:22px;color:#fff;
+  background:linear-gradient(135deg,var(--primary),var(--danger));
+  box-shadow:0 10px 24px rgba(198,40,40,.20);
+}
+.counter{
+  font-size:15px;
+  font-weight:800;
+  color:var(--muted);
+  background:rgba(255,255,255,.80);
+  border:1px solid var(--line);
+  padding:10px 14px;
+  border-radius:999px;
+}
+.viewport{
+  width:min(1280px,calc(100vw - 32px));
+  height:min(calc((100vw - 32px) * 9 / 16), calc(100svh - 154px), 720px);
+  aspect-ratio:16 / 9;
+  position:relative;
+  border-radius:28px;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  background:#fff;
+  border:1px solid rgba(217,229,240,.92);
+}
+.slide{
+  position:absolute; inset:0;
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  gap:12px;
+  padding:26px 34px 20px;
+  opacity:0;
+  transform:translateX(42px) scale(.988);
+  pointer-events:none;
+  transition:opacity .3s ease, transform .3s ease;
+  background:
+    radial-gradient(circle at 84% 18%, rgba(37,99,235,.08), transparent 24%),
+    radial-gradient(circle at 12% 88%, rgba(217,119,6,.06), transparent 26%),
+    linear-gradient(180deg,#fff 0%, #FAFCFF 100%);
+  overflow:hidden;
+}
+.slide.active{
+  opacity:1;
+  transform:translateX(0) scale(1);
+  pointer-events:auto;
+  z-index:2;
+}
+.head{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:14px;
+  align-items:start;
+}
+.kicker{
+  margin:0 0 5px;
+  color:var(--danger);
+  font-size:12px;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.10em;
+}
+h1,h2,h3,p{margin:0}
+h1,h2{
+  color:var(--primary);
+  line-height:1.03;
+  letter-spacing:-.04em;
+}
+h1{font-size:clamp(38px,4.3vw,62px)}
+h2{font-size:clamp(30px,3.1vw,45px)}
+.sub{
+  margin-top:7px;
+  color:#3A4962;
+  font-size:clamp(15px,1.32vw,19px);
+  line-height:1.28;
+  font-weight:650;
+}
+.sicon{
+  min-width:64px; width:64px; height:64px;
+  border-radius:18px;
+  display:grid; place-items:center;
+  font-size:31px; color:#fff;
+  background:linear-gradient(135deg,var(--primary),var(--danger));
+  box-shadow:0 16px 32px rgba(198,40,40,.18);
+}
+.content{
+  min-height:0;
+  display:grid;
+  align-content:start;
+  gap:12px;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  padding-right:2px;
+}
+.content::-webkit-scrollbar{width:8px}
+.content::-webkit-scrollbar-thumb{background:rgba(27,59,111,.25);border-radius:999px}
+.grid,.hero,.timeline,.flow,.notify-flow,.scenario-head,.investigation,.takeaways,.responsibility-grid,.warning-grid{display:grid;gap:12px}
+.grid.two{grid-template-columns:1fr 1fr}
+.hero{grid-template-columns:1fr 1fr}
+.card,.visual,.warn-card,.take-card,.resp-card,.inv-card,.notify-card,.flow-step,.scenario-box{
+  background:rgba(255,255,255,.94);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:16px 18px;
+  box-shadow:var(--card-shadow);
+  position:relative;
+  overflow:hidden;
+}
+.card::before,.warn-card::before,.take-card::before,.resp-card::before,.inv-card::before,.notify-card::before,.flow-step::before,.scenario-box::before{
+  content:"";
+  position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--primary),var(--accent));
+}
+.card.red::before,.warn-card::before,.scenario-box.danger::before{background:linear-gradient(90deg,var(--danger),var(--amber))}
+.visual{
+  background:linear-gradient(135deg,var(--primary),var(--danger));
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:12px;
+}
+.visual h3,.visual p{color:#fff}
+.visual-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+.visual-grid span{
+  min-height:60px;
+  border-radius:16px;
+  display:grid;place-items:center;
+  font-size:30px;
+  background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.25);
+}
+.card h3,.visual h3,.warn-card b,.take-card b,.resp-card b,.inv-card b,.notify-card span,.flow-step b,.scenario-box b{
+  display:block;
+  color:var(--primary-dark);
+  font-size:17px;
+  line-height:1.18;
+  margin-bottom:7px;
+}
+.visual h3{color:#fff;font-size:22px;line-height:1.15}
+p,li,.note,.alert,.callout,.notify-card p,.flow-step p,.scenario-box p,.take-card p,.resp-card p,.inv-card p,.warn-card p{
+  font-size:14px;
+  line-height:1.3;
+  color:#324154;
+  font-weight:620;
+}
+ul{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:grid;
+  gap:6px;
+}
+li{
+  position:relative;
+  padding-left:19px;
+}
+li::before{
+  content:"";
+  position:absolute;
+  left:0; top:.55em;
+  width:7px;height:7px;border-radius:999px;
+  background:var(--accent);
+  box-shadow:0 0 0 4px rgba(37,99,235,.10);
+}
+.red li::before{background:var(--danger);box-shadow:0 0 0 4px rgba(198,40,40,.10)}
+.note,.alert,.big-note{
+  border-radius:16px;
+  padding:10px 12px;
+  font-weight:800;
+}
+.note{
+  background:linear-gradient(135deg,var(--teal-soft),#fff);
+  border:1px solid #BDECE5;
+  color:#0F5B54;
+}
+.alert{
+  background:linear-gradient(135deg,var(--danger-soft),#fff);
+  border:1px solid #FFD2D2;
+  color:#A61B14;
+}
+.big-note{
+  background:linear-gradient(135deg,#EEF4FF,#fff);
+  border:1px solid #D6E6FA;
+  color:var(--primary-dark);
+}
+.callout{
+  border-radius:18px;
+  padding:12px 15px;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  color:#fff;
+  font-weight:800;
+}
+.callout *,.callout{color:#fff}
+.callout.danger-bg,.danger-bg{background:linear-gradient(135deg,var(--danger),var(--amber))}
+.pill-row{
+  display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;
+}
+.pill{
+  display:inline-flex;align-items:center;
+  padding:6px 10px;
+  border-radius:999px;
+  background:#EFF6FF;
+  border:1px solid #D6E6FA;
+  color:var(--primary-dark);
+  font-size:12px;
+  font-weight:900;
+}
+.chips{
+  display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;
+}
+.chips b{
+  display:inline-flex;align-items:center;
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:12.5px;
+  background:#EEF4FF;
+  color:var(--primary-dark);
+  border:1px solid #D6E6FA;
+}
+.chips .danger{
+  background:var(--danger-soft);
+  color:#A61B14;
+  border-color:#FFD2D2;
+}
+.owner{
+  margin-top:14px;
+  display:inline-flex;
+  font-size:15px;
+  font-weight:800;
+  color:#324154;
+  background:rgba(255,255,255,.80);
+  border:1px solid var(--line);
+  padding:10px 14px;
+  border-radius:14px;
+}
+.timeline{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.timeline > div{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:12px;
+  box-shadow:var(--card-shadow);
+}
+.timeline > div b{display:block;color:var(--danger);margin-bottom:6px;font-size:15px}
+.flow{
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  align-items:stretch;
+}
+.flow.simple{grid-template-columns:repeat(3,minmax(0,1fr))}
+.flow-step{
+  padding-top:38px;
+}
+.flow-step::after{
+  content:"→";
+  position:absolute;
+  right:-12px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:22px;
+  color:var(--amber);
+  font-weight:900;
+}
+.flow-step:last-child::after{display:none}
+.flow-step::before{
+  content:"";
+}
+.flow-step b{
+  margin-bottom:6px;
+}
+.warning-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+.warn-card{
+  background:#fff;
+}
+.warn-card b{
+  font-size:15px;
+}
+.mini-flow{
+  margin-top:10px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.mini-flow span{
+  padding:7px 10px;
+  border-radius:12px;
+  background:#F8FBFF;
+  border:1px solid var(--line);
+  font-size:12px;
+  font-weight:800;
+  color:var(--primary-dark);
+}
+.notify-flow{
+  grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;
+  align-items:center;
+}
+.notify-card{
+  text-align:center;
+}
+.notify-card b{
+  display:grid;place-items:center;
+  width:34px;height:34px;
+  margin:0 auto 8px;
+  border-radius:12px;
+  background:linear-gradient(135deg,var(--primary),var(--danger));
+  color:#fff;
+  font-size:15px;
+}
+.notify-card span{
+  margin-bottom:6px;
+  font-size:15px;
+}
+.notify-arrow{
+  font-size:28px;
+  font-weight:900;
+  color:var(--amber);
+  text-align:center;
+}
+.scenario-head{
+  grid-template-columns:1fr 1fr;
+}
+.investigation{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+.responsibility-grid{
+  grid-template-columns:repeat(5,minmax(0,1fr));
+}
+.takeaways{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+.take-card p,.resp-card p,.inv-card p{margin-top:4px}
+.foot{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  padding-top:7px;
+  border-top:1px solid rgba(217,229,240,.82);
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.2;
+  font-weight:800;
+}
+.progress{
+  width:min(1280px,100%);
+  margin-top:8px;
+}
+.bar{
+  height:6px;
+  background:rgba(27,59,111,.10);
+  border-radius:999px;
+  overflow:hidden;
+  border:1px solid rgba(217,229,240,.82);
+}
+.fill{
+  height:100%;
+  width:10%;
+  background:linear-gradient(90deg,var(--primary),var(--danger));
+  transition:width .25s ease;
+}
+.nav{
+  position:fixed;
+  z-index:5;
+  left:50%; bottom:12px;
+  transform:translateX(-50%);
+  width:min(900px,calc(100% - 28px));
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  gap:10px;
+  padding:8px 10px;
+  border-radius:999px;
+  background:rgba(255,255,255,.86);
+  border:1px solid rgba(217,229,240,.95);
+  box-shadow:0 18px 50px rgba(27,59,111,.18);
+  backdrop-filter:blur(16px);
+}
+.nav button{
+  border:0;
+  padding:12px 17px;
+  border-radius:999px;
+  font-size:14px;
+  font-weight:900;
+  cursor:pointer;
+  white-space:nowrap;
+  color:#fff;
+  background:linear-gradient(135deg,var(--primary),var(--danger));
+  box-shadow:0 10px 24px rgba(198,40,40,.16);
+}
+.nav button:disabled{opacity:.42;cursor:not-allowed}
+.dots{
+  display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.dot{
+  width:10px;height:10px;border:0;border-radius:999px;padding:0;
+  background:rgba(27,59,111,.22);
+  cursor:pointer;
+  transition:width .2s ease, background .2s ease;
+}
+.dot.active{
+  width:30px;
+  background:var(--danger);
+}
+@media (max-width:980px){
+  .deck{padding:14px 12px 118px}
+  .top{align-items:flex-start;flex-direction:column}
+  .viewport{width:min(100%,calc(100vw - 24px));height:auto;max-height:none;overflow:visible;box-shadow:none;border:0;background:transparent}
+  .slide{display:none;position:relative;min-height:auto;overflow:visible;padding:24px 16px 20px;border-radius:24px;border:1px solid var(--line);box-shadow:var(--shadow)}
+  .slide.active{display:grid}
+  .head{grid-template-columns:1fr}
+  .content{overflow:visible}
+  .hero,.grid.two,.timeline,.flow,.warning-grid,.notify-flow,.scenario-head,.investigation,.takeaways,.responsibility-grid{grid-template-columns:1fr}
+  .notify-arrow{display:none}
+  .flow-step::after{display:none}
+  .nav{grid-template-columns:1fr 1fr;border-radius:28px;width:calc(100% - 20px);bottom:10px;padding:9px}
+  .dots{grid-column:1 / -1;order:-1}
+  .nav button{width:100%}
+  h1{font-size:34px}
+  h2{font-size:30px}
+  .sub{font-size:18px}
+  p,li,.note,.alert,.callout,.notify-card p,.flow-step p,.scenario-box p,.take-card p,.resp-card p,.inv-card p,.warn-card p{font-size:16px}
+}
+@media (max-width:560px){
+  .brand{font-size:12px}
+  .card,.visual,.warn-card,.take-card,.resp-card,.inv-card,.notify-card,.flow-step,.scenario-box{padding:14px;border-radius:16px}
+  .dot.active{width:22px}
+  h1{font-size:32px}
+  h2{font-size:28px}
+  .sub{font-size:17px}
+}
+</style>
+</head>
+<body>
+<main class="deck">
+  <div class="top">
+    <div class="brand"><i>🚨</i><span>ИБ в здравоохранении · инциденты и реагирование</span></div>
+    <div class="counter"><span id="currentNum">1</span> / <span id="totalNum">15</span></div>
+  </div>
+
+  <section class="viewport" aria-live="polite">
+    
+      <article class="slide active" data-title="Инциденты информационной безопасности и порядок реагирования">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 01 · титульный</p>
+            <h1>Инциденты информационной безопасности и порядок реагирования</h1>
+            <p class="sub">Действия сотрудников при выявлении нарушений информационной безопасности</p>
+          </div>
+          <div class="sicon">🚨</div>
+        </header>
+        <div class="content">
+        <div class="hero">
+          <div class="visual danger">
+            <div class="visual-grid">
+              <span>🚨</span><span>🛡️</span><span>🧑‍⚕️</span>
+              <span>📄</span><span>💻</span><span>📢</span>
+            </div>
+            <h3>Быстро заметить. Правильно сообщить. Не усугубить.</h3>
+            <p>Инциденты ИБ могут начаться с письма, ошибки сотрудника, вируса, утечки или подозрительной активности в системе. Важна не только защита, но и грамотное реагирование в первые минуты.</p>
+          </div>
+          <div class="card">
+            <h3>🎯 Цель обучения</h3>
+            <ul>
+              <li>Научиться распознавать признаки инцидента информационной безопасности.</li>
+              <li>Понять, какие события считаются инцидентами, даже если они произошли случайно.</li>
+              <li>Запомнить правильный порядок действий при обнаружении проблемы.</li>
+              <li>Избежать ошибок: сокрытия инцидента, самовольного «исправления» и потери доказательств.</li>
+            </ul>
+            <div class="chips">
+              <b>🛡️ защита</b><b>⏱ быстрое реагирование</b><b>📢 уведомление</b><b class="danger">⛔ ошибки нельзя</b>
+            </div>
+            <div class="owner">[ФИО] · [Организация] · 2026</div>
+          </div>
+        </div>
+        </div>
+        <footer class="foot"><span>Инциденты ИБ и порядок реагирования</span><span>Слайд 1 / 15</span></footer>
+      </article>
+    
+      <article class="slide" data-title="Что такое инцидент информационной безопасности">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 02 · базовое понятие</p>
+            <h2>Что такое инцидент информационной безопасности</h2>
+            <p class="sub">Инцидентом считается событие, которое уже привело или может привести к нарушению безопасности информации, данных или информационных ресурсов.</p>
+          </div>
+          <div class="sicon">📘</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card">
+            <h3>📌 Определение</h3>
+            <div class="note">
+              <b>Инцидент информационной безопасности</b> — событие, которое привело или может привести к нарушению:
+              <div class="pill-row">
+                <span class="pill">🔒 конфиденциальности</span>
+                <span class="pill">✅ целостности</span>
+                <span class="pill">⏳ доступности</span>
+              </div>
+            </div>
+            <p>Важно: инцидент — это не только «большая авария». Даже один неверно отправленный документ или подозрительный вход в систему уже требует внимания.</p>
+          </div>
+          <div class="card red">
+            <h3>🧩 Примеры инцидентов</h3>
+            <ul>
+              <li>Утечка персональных или медицинских данных.</li>
+              <li>Заражение вирусом или вредоносным ПО.</li>
+              <li>Несанкционированный доступ к почте, МИС, файловому ресурсу.</li>
+              <li>Потеря флеш-накопителя, ноутбука, документа с конфиденциальной информацией.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout">🧠 Любое событие, из-за которого данные могли оказаться «не там», быть изменены или стать недоступными, нужно рассматривать как инцидент до выяснения обстоятельств.</div>
+        </div>
+        <footer class="foot"><span>Инциденты ИБ и порядок реагирования</span><span>Слайд 2 / 15</span></footer>
+      </article>
+    
+      <article class="slide" data-title="Почему важно быстро реагировать">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 03 · зачем реагировать быстро</p>
+            <h2>Почему важно быстро реагировать</h2>
+            <p class="sub">При инцидентах ИБ время играет решающую роль: каждая минута промедления может увеличить масштаб последствий.</p>
+          </div>
+          <div class="sicon">⏱️</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card red">
+            <h3>⚠️ Возможные последствия</h3>
+            <ul>
+              <li>Утечка персональных и медицинских данных.</li>
+              <li>Распространение вредоносного ПО по сети организации.</li>
+              <li>Блокировка МИС, почты, файловых ресурсов и рабочих станций.</li>
+              <li>Остановка рабочих процессов и приёма пациентов.</li>
+              <li>Финансовые, юридические и репутационные потери.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>📈 Как растёт ущерб</h3>
+            <div class="timeline danger-line">
+              <div><b>1–5 минут</b><p>Можно локализовать проблему на одном устройстве или в одной учётной записи.</p></div>
+              <div><b>10–30 минут</b><p>Проблема распространяется: отправляются письма, копируются данные, шифруются файлы.</p></div>
+              <div><b>1 час и более</b><p>Инцидент затрагивает отдел, сервер, МИС или всю организацию.</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="callout danger-bg">🚨 Каждая минута промедления может увеличить масштаб последствий. Лучше сообщить сразу и ошибиться, чем «подождать и посмотреть».</div>
+        </div>
+        <footer class="foot"><span>Инциденты ИБ и порядок реагирования</span><span>Слайд 3 / 15</span></footer>
+      </article>
+    
+      <article class="slide" data-title="Основные виды инцидентов">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 04 · классификация</p>
+            <h2>Основные виды инцидентов</h2>
+            <p class="sub">Инциденты бывают связаны как с самими данными, так и с системами, через которые эти данные обрабатываются и хранятся.</p>
+          </div>
+          <div class="sicon">🗂️</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card">
+            <h3>📄 Инциденты, связанные с данными</h3>
+            <ul>
+              <li>Утечка информации: ПДн, медтайна, служебные документы.</li>
+              <li>Отправка данных не тому получателю.</li>
+              <li>Публикация или передача сведений через несанкционированные каналы.</li>
+              <li>Потеря бумажных документов, флешек, ноутбуков, распечаток.</li>
+            </ul>
+          </div>
+          <div class="card red">
+            <h3>💻 Инциденты, связанные с системами</h3>
+            <ul>
+              <li>Вирусное заражение и вредоносное ПО.</li>
+              <li>Несанкционированный доступ к учётным записям и ресурсам.</li>
+              <li>Блокировка учётной записи или файлов.</li>
+              <li>Сбои оборудования, серверов, сети, почтовой инфраструктуры.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="flow simple">
+          <div class="flow-step"><b>Источник</b><p>ошибка, атака, сбой</p></div>
+          <div class="flow-step"><b>Инцидент</b><p>утечка / заражение / блокировка</p></div>
+          <div class="flow-step"><b>Последствия</b><p>остановка процессов и ущерб</p></div>
+        </div>
+        </div>
+        <footer class="foot"><span>Инциденты ИБ и порядок реагирования</span><span>Слайд 4 / 15</span></footer>
+      </article>
+    
+      <article class="slide" data-title="Признаки возможного инцидента">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 05 · признаки инцидента</p>
+            <h2>Признаки возможного инцидента</h2>
+            <p class="sub">Инцидент часто начинается с небольших признаков. Если их вовремя заметить, можно предотвратить серьёзные последствия.</p>
+          </div>
+          <div class="sicon">🖥️</div>
+        </header>
+        <div class="content">
+        <div class="warning-grid">
+          <div class="warn-card"><b>🐢 Необычная работа компьютера</b><p>ПК медленно работает, зависает, шумит сильнее обычного.</p></div>
+          <div class="warn-card"><b>🪟 Самопроизвольное открытие программ</b><p>Приложения запускаются без ваших действий.</p></div>
+          <div class="warn-card"><b>📁 Неизвестные файлы</b><p>Появились новые ярлыки, документы, архивы, записки с требованиями.</p></div>
+          <div class="warn-card"><b>📉 Резкое снижение производительности</b><p>Файлы открываются долго, сеть тормозит, программы ведут себя нестабильно.</p></div>
+          <div class="warn-card"><b>❗ Сообщения об ошибках</b><p>Система сообщает о сбоях, запрете доступа или проблемах безопасности.</p></div>
+          <div class="warn-card"><b>🔒 Блокировка доступа</b><p>Файлы не открываются, появляются странные расширения, доступ запрещён.</p></div>
+          <div class="warn-card"><b>🔑 Неожиданные запросы паролей</b><p>Система повторно требует пароль там, где обычно этого нет.</p></div>
+          <div class="warn-card"><b>📢 Подозрительная активность</b><p>От вашего имени отправляются письма, происходят входы без вашего участия.</p></div>
+        </div>
+        <div class="callout">👀 Следует обращать внимание не только на «громкие» симптомы, но и на любые нетипичные изменения в работе компьютера, почты и приложений.</div>
+        </div>
+        <footer class="foot"><span>Инциденты ИБ и порядок реагирования</span><span>Слайд 5 / 15</span></footer>
+      </article>
+    
+      <article class="slide" data-title="Признаки компрометации учётной записи">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 06 · учётная запись</p>
+            <h2>Признаки компрометации учётной записи</h2>
+            <p class="sub">Если учётная запись сотрудника скомпрометирована, злоумышленник может действовать от его имени: читать почту, отправлять сообщения, получать доступ к системам.</p>
+          </div>
+          <div class="sicon">🔐</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card red">
+            <h3>🚩 Возможные признаки</h3>
+            <ul>
+              <li>Входы в систему в необычное время или с неизвестных устройств.</li>
+              <li>Изменение пароля без участия пользователя.</li>
+              <li>Отправка сообщений от имени сотрудника, которых он не отправлял.</li>
+              <li>Уведомления о подозрительной активности или попытке входа.</li>
+              <li>Невозможность войти под своей учётной записью.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>🔎 Чем это опасно</h3>
+            <p>Злоумышленник получает «легальный» доступ, может пересылать данные, открывать вложения, создавать новые запросы, изменять документы и распространять атаку внутри организации.</p>
+            <div class="mini-flow">
+              <span>Фишинг</span>
+              <span>→</span>
+              <span>Кража пароля</span>
+              <span>→</span>
+              <span>Вход от имени сотрудника</span>
+            </div>
+          </div>
+        </div>
+        </div>
+        <footer class="foot"><span>Инциденты ИБ и порядок реагирования</span><span>Слайд 6 / 15</span></footer>
+      </article>
+    
+      <article class="slide" data-title="Утечка данных как инцидент ИБ">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 07 · утечка данных</p>
+            <h2>Утечка данных как инцидент ИБ</h2>
+            <p class="sub">Утечка — это не только взлом. Ошибки сотрудников, потеря носителей и использование неразрешённых каналов тоже относятся к инцидентам ИБ.</p>
+          </div>
+          <div class="sicon">📤</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card">
+            <h3>📎 Примеры утечек</h3>
+            <ul>
+              <li>Отправка медицинских документов не тому адресату.</li>
+              <li>Публикация данных пациентов в интернете или чатах.</li>
+              <li>Потеря флеш-накопителя, ноутбука, распечатки.</li>
+              <li>Передача информации через личную почту, мессенджеры, несанкционированные сервисы.</li>
+            </ul>
+          </div>
+          <div class="card red">
+            <h3>⚖️ Важный вывод</h3>
+            <div class="alert">Даже случайная ошибка считается инцидентом.</div>
+            <p>Если конфиденциальная информация уже передана не туда, стала видна посторонним или могла быть потеряна, необходимо сразу инициировать порядок реагирования.</p>
+          </div>
+        </div>
+        <div class="callout danger-bg">📢 «Случайно отправил» — не оправдание для сокрытия. Это основание для немедленного сообщения и локализации последствий.</div>
+        </div>
+        <footer class="foot"><span>Инциденты ИБ и порядок реагирования</span><span>Слайд 7 / 15</span></footer>
+      </article>
+    
+      <article class="slide" data-title="Действия сотрудника при обнаружении инцидента">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 08 · порядок действий</p>
+            <h2>Действия сотрудника при обнаружении инцидента</h2>
+            <p class="sub">Первое правило — не паниковать и не пытаться «починить всё самому». Важнее сохранить ситуацию под контролем и быстро передать её ответственным специалистам.</p>
+          </div>
+          <div class="sicon">🧭</div>
+        </header>
+        <div class="content">
+        <div class="flow">
+          <div class="flow-step"><b>1. Сохранять спокойствие</b><p>Не принимать импульсивных решений и не скрывать проблему.</p></div>
+          <div class="flow-step"><b>2. Прекратить подозрительные действия</b><p>Не открывать дальше файлы, ссылки, не продолжать пересылку данных.</p></div>
+          <div class="flow-step"><b>3. Зафиксировать обстоятельства</b><p>Что произошло, когда, где, на каком устройстве, что вы видели.</p></div>
+          <div class="flow-step"><b>4. Незамедлительно сообщить</b><p>Руководителю, ИБ, ИТ-службе или дежурному по регламенту.</p></div>
+          <div class="flow-step"><b>5. Следовать инструкциям</b><p>Выполнять указания специалистов и содействовать расследованию.</p></div>
+        </div>
+        <div class="callout">✅ Правильная реакция сотрудника в первые минуты позволяет локализовать инцидент и сохранить доказательства для расследования.</div>
+        </div>
+        <footer class="foot"><span>Инциденты ИБ и порядок реагирования</span><span>Слайд 8 / 15</span></footer>
+      </article>
+    
+      <article class="slide" data-title="Что нельзя делать">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 09 · запреты</p>
+            <h2>Что нельзя делать</h2>
+            <p class="sub">Даже из лучших побуждений сотрудник может ухудшить ситуацию, если начнёт скрывать инцидент, удалять файлы или самостоятельно вмешиваться в систему.</p>
+          </div>
+          <div class="sicon">⛔</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card red">
+            <h3>✖ Запрещается</h3>
+            <ul>
+              <li>Скрывать инцидент или откладывать сообщение «до завтра».</li>
+              <li>Удалять файлы, письма, журналы событий, историю браузера.</li>
+              <li>Самостоятельно устранять последствия без согласования.</li>
+              <li>Передавать информацию о происшествии посторонним лицам.</li>
+              <li>Отключать оборудование без необходимости и без регламента.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>❗ Почему это опасно</h3>
+            <ul>
+              <li>Теряются следы и доказательства.</li>
+              <li>Усложняется расследование и поиск причины.</li>
+              <li>Инцидент может распространиться дальше.</li>
+              <li>Растут юридические и организационные риски.</li>
+            </ul>
+            <div class="note">Лучше ничего не «лечить» самостоятельно, если это не предусмотрено инструкцией.</div>
+          </div>
+        </div>
+        </div>
+        <footer class="foot"><span>Инциденты ИБ и порядок реагирования</span><span>Слайд 9 / 15</span></footer>
+      </article>
+    
+      <article class="slide" data-title="Кому необходимо сообщать">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 10 · уведомление</p>
+            <h2>Кому необходимо сообщать</h2>
+            <p class="sub">У каждой организации есть свой порядок уведомления. Сотрудник обязан знать, кому и в какой последовательности сообщать об инциденте.</p>
+          </div>
+          <div class="sicon">📞</div>
+        </header>
+        <div class="content">
+        <div class="notify-flow">
+          <div class="notify-card"><b>1</b><span>Непосредственный руководитель</span><p>Сообщить кратко: что произошло, когда и где.</p></div>
+          <div class="notify-arrow">→</div>
+          <div class="notify-card"><b>2</b><span>Ответственный за ИБ</span><p>Передать сведения для оценки риска и запуска реагирования.</p></div>
+          <div class="notify-arrow">→</div>
+          <div class="notify-card"><b>3</b><span>ИТ-служба</span><p>Техническая локализация, анализ устройства, блокировка доступа.</p></div>
+          <div class="notify-arrow">→</div>
+          <div class="notify-card"><b>4</b><span>Дежурный специалист</span><p>Если это предусмотрено внутренним регламентом.</p></div>
+        </div>
+        <div class="callout">📋 Важно соблюдать установленный порядок уведомления: это экономит время и исключает потерю информации в критической ситуации.</div>
+        </div>
+        <footer class="foot"><span>Инциденты ИБ и порядок реагирования</span><span>Слайд 10 / 15</span></footer>
+      </article>
+    
+      <article class="slide" data-title="Пример реагирования на фишинговую атаку">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 11 · пример 1</p>
+            <h2>Пример реагирования на фишинговую атаку</h2>
+            <p class="sub">Если сотрудник открыл подозрительное вложение, действовать нужно быстро, но строго по инструкции организации.</p>
+          </div>
+          <div class="sicon">📧</div>
+        </header>
+        <div class="content">
+        <div class="scenario">
+          <div class="scenario-head">
+            <div class="scenario-box danger"><b>Ситуация</b><p>Сотрудник открыл подозрительное вложение в письме.</p></div>
+            <div class="scenario-box"><b>Риск</b><p>Запуск вредоносного кода, кража данных, распространение по сети.</p></div>
+          </div>
+          <div class="flow">
+            <div class="flow-step"><b>Прекратить работу</b><p>Не открывать другие файлы, не переходить по ссылкам, не перезапускать программу без указаний.</p></div>
+            <div class="flow-step"><b>Отключить от сети</b><p>Если это предусмотрено регламентом: отключить сеть/кабель/Wi‑Fi.</p></div>
+            <div class="flow-step"><b>Сообщить в ИТ-службу</b><p>Передать сведения о письме, времени и выполненных действиях.</p></div>
+            <div class="flow-step"><b>Следовать указаниям</b><p>Не предпринимать самовольных действий, дождаться специалистов.</p></div>
+          </div>
+        </div>
+        </div>
+        <footer class="foot"><span>Инциденты ИБ и порядок реагирования</span><span>Слайд 11 / 15</span></footer>
+      </article>
+    
+      <article class="slide" data-title="Пример реагирования на утечку данных">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 12 · пример 2</p>
+            <h2>Пример реагирования на утечку данных</h2>
+            <p class="sub">Даже если ошибка уже произошла, правильные действия сотрудника позволяют уменьшить последствия и ускорить расследование.</p>
+          </div>
+          <div class="sicon">📨</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card red">
+            <h3>📌 Ситуация</h3>
+            <div class="alert">Документ с персональными данными был отправлен ошибочному получателю.</div>
+            <p>Это уже инцидент ИБ, даже если адресат «кажется знакомым» или письмо ещё не прочитано.</p>
+          </div>
+          <div class="card">
+            <h3>✅ Необходимо</h3>
+            <ul>
+              <li>Немедленно сообщить ответственному лицу.</li>
+              <li>Зафиксировать факт отправки: адресат, время, тема письма, вложение.</li>
+              <li>Предоставить всю информацию для расследования.</li>
+              <li>Не пытаться скрыть ошибку или удалить переписку.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout danger-bg">📣 Чем быстрее организация узнает об утечке, тем выше шанс ограничить распространение данных и выполнить обязательные процедуры реагирования.</div>
+        </div>
+        <footer class="foot"><span>Инциденты ИБ и порядок реагирования</span><span>Слайд 12 / 15</span></footer>
+      </article>
+    
+      <article class="slide" data-title="Расследование инцидента">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 13 · расследование</p>
+            <h2>Расследование инцидента</h2>
+            <p class="sub">После регистрации инцидента специалисты не просто устраняют последствия, а выясняют причины и принимают меры, чтобы ситуация не повторилась.</p>
+          </div>
+          <div class="sicon">🔎</div>
+        </header>
+        <div class="content">
+        <div class="investigation">
+          <div class="inv-card"><b>1. Сбор информации</b><p>Фиксируются обстоятельства, устройства, учётные записи, письма, логи, участники.</p></div>
+          <div class="inv-card"><b>2. Анализ причин</b><p>Определяется, что стало источником: ошибка, атака, нарушение регламента, сбой.</p></div>
+          <div class="inv-card"><b>3. Оценка последствий</b><p>Выясняется, какие данные, системы и процессы были затронуты.</p></div>
+          <div class="inv-card"><b>4. Меры предотвращения</b><p>Обновляются настройки, инструкции, обучение, контроль и технические меры защиты.</p></div>
+        </div>
+        <div class="callout">🎯 Цель расследования — не найти виноватого любой ценой, а устранить причины возникновения инцидента и снизить риск повторения.</div>
+        </div>
+        <footer class="foot"><span>Инциденты ИБ и порядок реагирования</span><span>Слайд 13 / 15</span></footer>
+      </article>
+    
+      <article class="slide" data-title="Роль сотрудника в предотвращении инцидентов">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 14 · роль сотрудника</p>
+            <h2>Роль сотрудника в предотвращении инцидентов</h2>
+            <p class="sub">Безопасность — это не только работа ИТ и ИБ. Каждый сотрудник ежедневно влияет на уровень защищённости организации.</p>
+          </div>
+          <div class="sicon">👥</div>
+        </header>
+        <div class="content">
+        <div class="responsibility-grid">
+          <div class="resp-card"><b>✔ Соблюдать регламенты</b><p>Работать по инструкциям и внутренним правилам.</p></div>
+          <div class="resp-card"><b>✔ Защищать учётные данные</b><p>Не передавать пароли, не использовать чужие учётки.</p></div>
+          <div class="resp-card"><b>✔ Сообщать о подозрительном</b><p>Раннее уведомление помогает остановить инцидент.</p></div>
+          <div class="resp-card"><b>✔ Участвовать в обучении</b><p>Знания о рисках должны регулярно обновляться.</p></div>
+          <div class="resp-card"><b>✔ Выполнять требования специалистов</b><p>Содействовать локализации и расследованию.</p></div>
+        </div>
+        <div class="note big-note">🧠 Предотвращение инцидентов начинается не в серверной, а на рабочем месте каждого сотрудника.</div>
+        </div>
+        <footer class="foot"><span>Инциденты ИБ и порядок реагирования</span><span>Слайд 14 / 15</span></footer>
+      </article>
+    
+      <article class="slide" data-title="Итоги">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 15 · итоги</p>
+            <h2>Итоги</h2>
+            <p class="sub">Своевременное выявление и правильное реагирование на инциденты ИБ помогают защитить организацию, пациентов и рабочие процессы.</p>
+          </div>
+          <div class="sicon">✅</div>
+        </header>
+        <div class="content">
+        <div class="takeaways">
+          <div class="take-card"><b>Инциденты возможны в любой организации</b><p>Даже при наличии правил, антивирусов и обучения.</p></div>
+          <div class="take-card"><b>Раннее обнаружение снижает последствия</b><p>Чем раньше замечен инцидент, тем легче его локализовать.</p></div>
+          <div class="take-card"><b>Каждый сотрудник обязан сообщать</b><p>Сокрытие создаёт более тяжёлые последствия, чем ошибка.</p></div>
+          <div class="take-card"><b>Порядок реагирования обязателен</b><p>Он помогает защитить организацию и пациентов, сохранить доказательства и быстро восстановить работу.</p></div>
+        </div>
+        <div class="callout">🛡️ Главное правило: заметил проблему — остановись, зафиксируй, сообщи и действуй по регламенту.</div>
+        </div>
+        <footer class="foot"><span>Инциденты ИБ и порядок реагирования</span><span>Слайд 15 / 15</span></footer>
+      </article>
+    
+  </section>
+
+  <div class="progress"><div class="bar"><div class="fill" id="progressFill"></div></div></div>
+</main>
+
+<nav class="nav" aria-label="Навигация по слайдам">
+  <button id="prevBtn" type="button">← Предыдущий</button>
+  <div class="dots" id="dots"></div>
+  <button id="nextBtn" type="button">Следующий →</button>
+</nav>
+
+<script>
+(function(){
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const dotsWrap = document.getElementById('dots');
+  const currentNum = document.getElementById('currentNum');
+  const totalNum = document.getElementById('totalNum');
+  const progressFill = document.getElementById('progressFill');
+  let current = 0;
+  let touchStartX = 0;
+
+  totalNum.textContent = slides.length;
+
+  const dots = slides.map((slide, index) => {
+    const dot = document.createElement('button');
+    dot.className = 'dot';
+    dot.type = 'button';
+    dot.setAttribute('aria-label', 'Перейти к слайду ' + (index + 1));
+    dot.addEventListener('click', () => goTo(index));
+    dotsWrap.appendChild(dot);
+    return dot;
+  });
+
+  function goTo(index) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('active', i === current);
+      if (i === current) {
+        const content = slide.querySelector('.content');
+        if (content) content.scrollTop = 0;
+      }
+    });
+    dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+    currentNum.textContent = current + 1;
+    progressFill.style.width = (((current + 1) / slides.length) * 100).toFixed(2) + '%';
+    document.title = (current + 1) + '/' + slides.length + ' · ' + (slides[current].dataset.title || 'Презентация');
+  }
+
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+
+  document.addEventListener('keydown', (e) => {
+    const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault();
+      goTo(current + 1);
+    }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      goTo(current - 1);
+    }
+    if (e.key === 'Home') goTo(0);
+    if (e.key === 'End') goTo(slides.length - 1);
+  });
+
+  document.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, {passive:true});
+
+  document.addEventListener('touchend', (e) => {
+    const delta = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(delta) > 55) goTo(current + (delta < 0 ? 1 : -1));
+  }, {passive:true});
+
+  goTo(0);
+})();
+</script>
+</body>
+</html>

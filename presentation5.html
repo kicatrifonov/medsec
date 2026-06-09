@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Защита персональных данных и медицинской информации</title>
+<style>
+:root{--p:#243B73;--pd:#111F46;--v:#6D3FC5;--vs:#F2ECFF;--a:#5B7CFA;--r:#D92D20;--rs:#FFF1F1;--g:#1F9D75;--gs:#ECFDF3;--ink:#172033;--mut:#64748B;--line:#DDE5F3;--bg:#F7F8FF;--sh:0 24px 70px rgba(36,59,115,.18);--csh:0 14px 34px rgba(36,59,115,.10)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 8% 12%,rgba(109,63,197,.11),transparent 28%),radial-gradient(circle at 90% 84%,rgba(91,124,250,.10),transparent 30%),linear-gradient(135deg,#fff 0%,var(--bg) 100%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(36,59,115,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(36,59,115,.04) 1px,transparent 1px);background-size:34px 34px;z-index:0}
+.deck{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:clamp(10px,2vh,22px) 16px 92px}
+.top{width:min(1280px,100%);display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:14px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;text-transform:uppercase;letter-spacing:.03em;color:var(--pd);font-size:13px}.brand i{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--p),var(--v));color:white;font-style:normal;font-size:20px;box-shadow:0 10px 24px rgba(109,63,197,.24)}
+.counter{font-weight:800;color:var(--mut);background:rgba(255,255,255,.78);border:1px solid var(--line);padding:10px 14px;border-radius:999px}
+.viewport{width:min(1280px,calc(100vw - 32px));height:min(calc((100vw - 32px)*9/16),calc(100svh - 154px),720px);aspect-ratio:16/9;position:relative;border-radius:28px;overflow:hidden;box-shadow:var(--sh);background:white;border:1px solid rgba(221,229,243,.92)}
+.slide{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(7px,.9vw,13px);padding:clamp(18px,2.05vw,32px) clamp(22px,3vw,44px) clamp(14px,1.65vw,24px);opacity:0;transform:translateX(42px) scale(.988);pointer-events:none;transition:.3s;background:radial-gradient(circle at 84% 18%,rgba(109,63,197,.11),transparent 25%),linear-gradient(180deg,#fff,#FAFBFF);overflow:hidden}
+.slide.active{opacity:1;transform:translateX(0) scale(1);pointer-events:auto;z-index:2}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px}.kicker{margin:0 0 5px;color:var(--v);font-weight:900;text-transform:uppercase;letter-spacing:.105em;font-size:clamp(10px,.86vw,12px)}h1,h2,h3,p{margin:0}h1,h2{color:var(--p);line-height:1.03;letter-spacing:-.04em}h1{font-size:clamp(34px,4vw,58px)}h2{font-size:clamp(26px,2.9vw,40px)}.sub{margin-top:7px;color:#3A4962;font-size:clamp(13px,1.16vw,17px);line-height:1.24;font-weight:650}
+.sicon{min-width:58px;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:28px;color:white;background:linear-gradient(135deg,var(--p),var(--v));box-shadow:0 16px 32px rgba(109,63,197,.22)}
+.content{min-height:0;display:grid;align-content:start;gap:clamp(8px,.95vw,14px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}.content::-webkit-scrollbar{width:8px}.content::-webkit-scrollbar-thumb{background:rgba(36,59,115,.25);border-radius:999px}
+.grid,.hero{display:grid;gap:clamp(8px,1.05vw,14px)}.two,.hero{grid-template-columns:1fr 1fr}.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.card,.level,.steps div,.visual{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:18px;padding:clamp(11px,1.35vw,18px);box-shadow:var(--csh);position:relative;overflow:hidden}.card:before,.level:before,.steps div:before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--p),var(--v))}.red:before,.level.red:before{background:linear-gradient(90deg,var(--r),#FF7A59)}.green:before,.level.green:before{background:linear-gradient(90deg,var(--g),#4ADE80)}.blue:before,.level.blue:before{background:linear-gradient(90deg,var(--p),var(--a))}.violet:before,.level.violet:before{background:linear-gradient(90deg,var(--v),var(--a))}
+.card h3,.level h3,.visual h3{font-size:clamp(13px,1.08vw,16px);color:var(--pd);margin-bottom:7px}.visual{background:linear-gradient(135deg,var(--p),var(--v));color:white;display:flex;flex-direction:column;justify-content:space-between}.visual h3,.visual p{color:white}.visual-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.visual-grid span{min-height:clamp(48px,7.2vh,68px);border-radius:16px;display:grid;place-items:center;font-size:clamp(24px,2.5vw,32px);background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}
+p,li,td,.note,.alert,.callout,.steps p,.level p{font-size:clamp(11.5px,1vw,14.5px);line-height:1.24;color:#324154;font-weight:620}ul{list-style:none;padding:0;margin:0;display:grid;gap:5px}li{position:relative;padding-left:19px}li:before{content:"";position:absolute;left:0;top:.52em;width:7px;height:7px;border-radius:999px;background:var(--v);box-shadow:0 0 0 4px rgba(109,63,197,.11)}.red li:before{background:var(--r);box-shadow:0 0 0 4px rgba(217,45,32,.11)}.green li:before{background:var(--g);box-shadow:0 0 0 4px rgba(31,157,117,.11)}
+.alert,.note{border-radius:16px;padding:10px 12px;background:linear-gradient(135deg,var(--rs),#fff);border:1px solid #FFD2D2;color:#A61B14;font-weight:800}.note{background:linear-gradient(135deg,var(--vs),#fff);border-color:#DCD0FF;color:#4B238F}.callout{border-radius:18px;padding:11px 14px;background:linear-gradient(135deg,var(--p),var(--v));color:white;font-weight:800}.callout *,.callout{color:white}.danger-bg{background:linear-gradient(135deg,var(--r),#A61B14)}
+table{width:100%;border-collapse:collapse;font-size:11.4px}th,td{text-align:left;padding:8px;border-bottom:1px solid #E7EEF8;vertical-align:top}th{color:var(--pd);background:#F8FBFF}.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.chips b{padding:5px 8px;border-radius:999px;font-size:11px;background:var(--vs);color:#4B238F;border:1px solid #DCD0FF}.chips .danger{background:var(--rs);color:#A61B14;border-color:#FFD2D2}.owner{margin-top:14px;display:inline-flex;font-size:14px;font-weight:800;color:#324154;background:rgba(255,255,255,.78);border:1px solid var(--line);padding:9px 12px;border-radius:14px}
+.foot{display:flex;justify-content:space-between;gap:8px;padding-top:7px;border-top:1px solid rgba(221,229,243,.82);color:var(--mut);font-size:10.2px;line-height:1.2;font-weight:800}.progress{width:min(1280px,100%);margin-top:8px}.bar{height:6px;background:rgba(36,59,115,.10);border-radius:999px;overflow:hidden;border:1px solid rgba(221,229,243,.82)}.fill{height:100%;width:10%;background:linear-gradient(90deg,var(--p),var(--v));transition:.25s}
+.nav{position:fixed;z-index:5;left:50%;bottom:12px;transform:translateX(-50%);width:min(900px,calc(100% - 28px));display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:8px 10px;border-radius:999px;background:rgba(255,255,255,.84);border:1px solid rgba(221,229,243,.95);box-shadow:0 18px 50px rgba(36,59,115,.18);backdrop-filter:blur(16px)}button{border:0;padding:10px 14px;border-radius:999px;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;color:#fff;background:linear-gradient(135deg,var(--p),var(--v));box-shadow:0 10px 24px rgba(109,63,197,.18)}button:disabled{opacity:.42;cursor:not-allowed}.dots{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}.dot{width:9px;height:9px;padding:0;background:rgba(36,59,115,.22);box-shadow:none}.dot.active{width:26px;background:var(--v)}
+@media(max-width:980px){.deck{padding:14px 12px 118px}.top{align-items:flex-start;flex-direction:column}.viewport{width:min(100%,calc(100vw - 24px));height:auto;overflow:visible;box-shadow:none;border:0;background:transparent}.slide{display:none;position:relative;overflow:visible;border-radius:24px;border:1px solid var(--line);box-shadow:var(--sh);padding:24px 16px 20px}.slide.active{display:grid}.head{grid-template-columns:1fr}.content{overflow:visible}.two,.hero,.levels,.steps{grid-template-columns:1fr}.visual-grid{grid-template-columns:repeat(2,1fr)}.nav{grid-template-columns:1fr 1fr;border-radius:28px;width:calc(100% - 20px);bottom:10px}.dots{grid-column:1/-1;order:-1}.nav button{width:100%}h1{font-size:32px}h2{font-size:28px}.sub{font-size:17px}.foot{flex-direction:column;align-items:flex-start}}
+
+/* ===== Readability boost: larger text, controls and cards ===== */
+:root {
+  --readability-scale: 1.12;
+}
+
+@media (min-width: 981px) {
+  .slide {
+    padding: clamp(18px, 2.0vw, 30px) clamp(22px, 2.7vw, 40px) clamp(14px, 1.55vw, 22px);
+  }
+
+  h1 {
+    font-size: clamp(40px, 4.45vw, 66px);
+    line-height: 1.01;
+  }
+
+  h2 {
+    font-size: clamp(31px, 3.25vw, 47px);
+    line-height: 1.03;
+  }
+
+  .sub {
+    font-size: clamp(15px, 1.34vw, 20px);
+    line-height: 1.28;
+  }
+
+  .kicker {
+    font-size: clamp(11px, .96vw, 13px);
+  }
+
+  .card,
+  .level,
+  .steps div,
+  .visual {
+    padding: clamp(13px, 1.55vw, 21px);
+  }
+
+  .card h3,
+  .level h3,
+  .visual h3 {
+    font-size: clamp(15px, 1.25vw, 19px);
+    line-height: 1.18;
+  }
+
+  p,
+  li,
+  td,
+  .note,
+  .alert,
+  .callout,
+  .steps p,
+  .level p {
+    font-size: clamp(13px, 1.12vw, 16.5px);
+    line-height: 1.32;
+  }
+
+  th {
+    font-size: clamp(12.5px, 1.05vw, 15.5px);
+  }
+
+  .visual-grid span {
+    font-size: clamp(28px, 2.85vw, 38px);
+  }
+
+  .sicon {
+    min-width: 64px;
+    width: 64px;
+    height: 64px;
+    font-size: 31px;
+  }
+
+  .chips b {
+    font-size: 12.5px;
+    padding: 6px 10px;
+  }
+
+  .owner {
+    font-size: 16px;
+    padding: 10px 14px;
+  }
+
+  .foot {
+    font-size: 11.4px;
+  }
+
+  .counter {
+    font-size: 15.5px;
+  }
+
+  .brand {
+    font-size: 14px;
+  }
+
+  .brand i {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+  }
+
+  .nav button {
+    font-size: 14.5px;
+    padding: 12px 17px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+  }
+
+  .dot.active {
+    width: 30px;
+  }
+}
+
+/* On tablets/phones, enlarge without forcing horizontal overflow */
+@media (max-width: 980px) {
+  h1 { font-size: 36px; }
+  h2 { font-size: 31px; }
+  .sub { font-size: 18.5px; line-height: 1.32; }
+
+  p,
+  li,
+  td,
+  .note,
+  .alert,
+  .callout,
+  .steps p,
+  .level p {
+    font-size: 16px;
+    line-height: 1.34;
+  }
+
+  .card h3,
+  .level h3,
+  .visual h3 {
+    font-size: 18px;
+  }
+
+  .nav button {
+    font-size: 14.5px;
+  }
+}
+
+@media (max-width: 560px) {
+  h1 { font-size: 33px; }
+  h2 { font-size: 29px; }
+  .sub { font-size: 18px; }
+
+  p,
+  li,
+  td,
+  .note,
+  .alert,
+  .callout,
+  .steps p,
+  .level p {
+    font-size: 15.5px;
+  }
+}
+
+</style>
+</head>
+<body>
+<main class="deck">
+  <div class="top"><div class="brand"><i>🔒</i><span>ИБ в здравоохранении · персональные данные</span></div><div class="counter"><span id="currentNum">1</span> / <span id="totalNum">14</span></div></div>
+  <section class="viewport" aria-live="polite">
+
+      <article class="slide active" data-title="Защита персональных данных и медицинской информации">
+        <header class="head">
+          <div><p class="kicker">Слайд 01 · титульный</p><h1>Защита персональных данных и медицинской информации</h1><p class="sub">Основные требования к работе с конфиденциальной информацией в медицинской организации</p></div>
+          <div class="sicon">⚕️</div>
+        </header>
+        <div class="content">
+        <div class="hero">
+          <div class="visual">
+            <div class="visual-grid"><span>⚕️</span><span>🔒</span><span>📄</span><span>👥</span><span>🚫</span><span>🛡️</span></div>
+            <h3>Медицинские данные — зона повышенной ответственности</h3>
+            <p>Пациенты доверяют организации личные сведения о здоровье. Сотрудник обязан понимать, что можно делать с этими данными, что запрещено и как действовать при утечке.</p>
+          </div>
+          <div class="card">
+            <h3>🗣️ Заметка</h3>
+            <p>«Сегодня о том, как мы обязаны защищать самое ценное — личные сведения тех, кто доверил нам своё здоровье».</p>
+            <div class="chips"><b>👤 ПДн</b><b>🏥 медтайна</b><b>🔐 конфиденциальность</b><b class="danger">⛔ запреты</b></div>
+            <div class="owner">[ФИО] · [Организация] · 2026</div>
+          </div>
+        </div></div>
+        <footer class="foot"><span>Защита ПДн и медицинской информации</span><span>Слайд 1 / 14</span></footer>
+      </article>
+      <article class="slide" data-title="Медицинская информация — особая ценность">
+        <header class="head">
+          <div><p class="kicker">Слайд 02 · ценность информации</p><h2>Медицинская информация — особая ценность</h2><p class="sub">В медорганизации ежедневно обрабатываются сведения, которые прямо связаны с личностью пациента, его здоровьем, лечением, финансами и доверием к клинике.</p></div>
+          <div class="sicon">⚖️</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card"><h3>📚 Что обрабатывается ежедневно</h3><ul>
+            <li><b>👤 Персональные данные:</b> ФИО, адрес, СНИЛС, телефон, полис.</li>
+            <li><b>🩺 Сведения о здоровье:</b> диагнозы, аллергии, назначения.</li>
+            <li><b>🔬 Результаты обследований:</b> анализы, УЗИ, МРТ, ЭКГ.</li>
+            <li><b>📁 Медицинская документация:</b> истории болезни, выписки, рецепты.</li>
+            <li><b>🏥 Служебная информация:</b> финансы, договоры, закупки, отчёты.</li>
+          </ul></div>
+          <div class="card red"><h3>🚨 Последствия нарушений</h3>
+            <div class="alert"><b>Утечка данных</b> → штрафы до 500 тыс. руб. на организацию, остановка работы, срыв приёма, угроза жизни пациентов и уголовная ответственность по ст. 137 УК РФ.</div>
+            <p>«Пациент приходит к нам с самым сокровенным. Потерять его доверие — потерять будущее клиники».</p>
+          </div>
+        </div></div>
+        <footer class="foot"><span>Защита ПДн и медицинской информации</span><span>Слайд 2 / 14</span></footer>
+      </article>
+      <article class="slide" data-title="Персональные данные — всё, что идентифицирует человека">
+        <header class="head">
+          <div><p class="kicker">Слайд 03 · определение</p><h2>Персональные данные — всё, что идентифицирует человека</h2><p class="sub">Даже небольшой набор сведений может позволить определить конкретного человека. Поэтому ПДн защищаются в базах, письмах, бумагах, чатах и распечатках.</p></div>
+          <div class="sicon">👤</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card"><h3>📌 Определение</h3><div class="note"><b>Персональные данные</b> — любая информация, относящаяся к прямо или косвенно определённому физическому лицу.</div>
+          <p><b>Важно:</b> даже фамилия + номер телефона — уже ПДн, если по ним можно определить человека.</p></div>
+          <div class="card"><h3>🧾 Примеры ПДн</h3><ul>
+            <li>ФИО полностью или частично.</li><li>Дата и место рождения.</li><li>Адрес проживания и регистрации.</li>
+            <li>Телефон, e-mail.</li><li>Паспортные данные.</li><li>СНИЛС, ИНН, номер полиса ОМС или ДМС.</li>
+          </ul></div>
+        </div>
+        <div class="callout">🗣️ «Если вы можете назвать человека по этим данным — это ПДн. Их защита — закон».</div></div>
+        <footer class="foot"><span>Защита ПДн и медицинской информации</span><span>Слайд 3 / 14</span></footer>
+      </article>
+      <article class="slide" data-title="Медицинская тайна — ядро конфиденциальности">
+        <header class="head">
+          <div><p class="kicker">Слайд 04 · медицинская тайна</p><h2>Медицинская тайна — ядро конфиденциальности</h2><p class="sub">К медицинской тайне относятся не только диагнозы, но и факт обращения, результаты обследований и любые сведения о здоровье пациента.</p></div>
+          <div class="sicon">🏥</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card"><h3>🔒 Что относится к медицинской тайне</h3><table>
+            <tr><th>Категория</th><th>Пример</th></tr>
+            <tr><td>Факт обращения</td><td>«Иванов И.И. был на приёме 10.05»</td></tr>
+            <tr><td>Диагноз</td><td>«Гипертоническая болезнь, 2 стадия»</td></tr>
+            <tr><td>Обследования</td><td>«Анализ крови: лейкоциты 12,5»</td></tr>
+            <tr><td>Лечение</td><td>«Назначен препарат X»</td></tr>
+            <tr><td>Иные данные</td><td>Инвалидность, аллергия, ВИЧ-статус</td></tr>
+          </table></div>
+          <div class="card red"><h3>🚪 Доступ строго ограничен</h3>
+            <p>Только лечащий врач, сам пациент или его законный представитель. Исключения — запрос суда, прокуратуры, помощь недееспособному и иные законные основания.</p>
+            <div class="alert">Обсуждать пациентов в лифте, столовой, коридоре или дома — разглашение медицинской тайны.</div>
+          </div>
+        </div></div>
+        <footer class="foot"><span>Защита ПДн и медицинской информации</span><span>Слайд 4 / 14</span></footer>
+      </article>
+      <article class="slide" data-title="Разные данные — разный уровень защиты">
+        <header class="head">
+          <div><p class="kicker">Слайд 05 · классификация</p><h2>Разные данные — разный уровень защиты</h2><p class="sub">Чем выше чувствительность информации, тем меньше людей должны иметь право её видеть.</p></div>
+          <div class="sicon">🧱</div>
+        </header>
+        <div class="content">
+        <div class="levels">
+          <div class="level green"><h3>🌍 Общедоступная</h3><p>Режим работы клиники, телефоны регистратуры, общая информация на сайте.</p></div>
+          <div class="level blue"><h3>📄 Служебная</h3><p>Графики смен, внутренние инструкции, служебные отчёты.</p></div>
+          <div class="level violet"><h3>🔒 Конфиденциальная</h3><p>ПДн и медтайна: ФИО + диагноз, номер полиса, история болезни.</p></div>
+          <div class="level red"><h3>⚖️ Ограниченного доступа</h3><p>Данные о психическом здоровье, ВИЧ-статус и иные сведения со строгим режимом.</p></div>
+        </div>
+        <div class="callout">📌 Каждый сотрудник должен знать, к какому уровню относятся данные, с которыми он работает.</div></div>
+        <footer class="foot"><span>Защита ПДн и медицинской информации</span><span>Слайд 5 / 14</span></footer>
+      </article>
+      <article class="slide" data-title="Доступ только по работе — золотое правило">
+        <header class="head">
+          <div><p class="kicker">Слайд 06 · принцип доступа</p><h2>Доступ только по работе — золотое правило</h2><p class="sub">Сотрудник получает доступ только к тем данным и функциям, которые прямо нужны для выполнения должностных обязанностей.</p></div>
+          <div class="sicon">🔑</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card"><h3>🧭 Примеры</h3><ul>
+            <li><b>Регистратор:</b> ФИО, дата рождения, полис, телефон — но не диагноз.</li>
+            <li><b>Медсестра:</b> назначения и аллергии — но не финансовая информация.</li>
+            <li><b>Врач:</b> история болезни — но изменения записей другого врача только с логированием.</li>
+          </ul></div>
+          <div class="card green"><h3>✅ Преимущества</h3><ul>
+            <li>Снижение риска случайной утечки.</li><li>Меньше соблазна «покопаться» в чужих данных.</li><li>Соответствие 152-ФЗ и требованиям регуляторов.</li>
+          </ul><div class="note">Если вам в системе показывают лишнее — сообщите администратору.</div></div>
+        </div></div>
+        <footer class="foot"><span>Защита ПДн и медицинской информации</span><span>Слайд 6 / 14</span></footer>
+      </article>
+      <article class="slide" data-title="Как правильно работать с ПДн">
+        <header class="head">
+          <div><p class="kicker">Слайд 07 · обработка данных</p><h2>Как правильно работать с ПДн</h2><p class="sub">Работа с персональными данными разрешена только в служебных целях, в минимально необходимом объёме и по внутренним регламентам организации.</p></div>
+          <div class="sicon">✅</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card green"><h3>🟢 Нужно делать</h3><ul>
+            <li>Использовать данные только в служебных целях.</li><li>Обрабатывать минимально необходимый объём.</li><li>Соблюдать политики, инструкции и регламенты.</li><li>Не показывать экран и документы посторонним.</li>
+          </ul></div>
+          <div class="card red"><h3>⛔ Запрещается</h3><ul>
+            <li>Использовать ПДн в личных целях: посмотреть адрес знакомого — уже нарушение.</li><li>Собирать данные, не нужные для работы.</li><li>Хранить ПДн на личных устройствах.</li>
+          </ul><div class="alert">Реальный пример: медрегистратор скопировала базу пациентов, чтобы продать — уголовное дело.</div></div>
+        </div>
+        <div class="callout">👁️ Каждое действие в МИС логируется автоматически.</div></div>
+        <footer class="foot"><span>Защита ПДн и медицинской информации</span><span>Слайд 7 / 14</span></footer>
+      </article>
+      <article class="slide" data-title="Бумага и цифра — везде порядок">
+        <header class="head">
+          <div><p class="kicker">Слайд 08 · хранение</p><h2>Бумага и цифра — везде порядок</h2><p class="sub">История болезни на столе и файл на личной флешке одинаково создают риск утечки.</p></div>
+          <div class="sicon">🗄️</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card"><h3>📄 Бумажные документы</h3><ul><li>Хранить в сейфах и запираемых шкафах.</li><li>Не оставлять на столах и подоконниках.</li><li>Ограничивать доступ посторонних.</li><li>Уничтожать через шредер.</li></ul></div>
+          <div class="card"><h3>💻 Электронные документы</h3><ul><li>Хранить только в МИС, СЭД и разрешённых системах.</li><li>Не копировать на личные флешки и диски.</li><li>Соблюдать парольную защиту.</li><li>Использовать корпоративное облако, а не личное.</li></ul></div>
+        </div>
+        <div class="callout">📌 Бумажные истории болезни выдавать только врачу, который ведёт пациента.</div></div>
+        <footer class="foot"><span>Защита ПДн и медицинской информации</span><span>Слайд 8 / 14</span></footer>
+      </article>
+      <article class="slide" data-title="Не оставляйте следов на бумаге">
+        <header class="head">
+          <div><p class="kicker">Слайд 09 · бумажные носители</p><h2>Не оставляйте следов на бумаге</h2><p class="sub">Один забытый бланк с ФИО и диагнозом — уже нарушение конфиденциальности.</p></div>
+          <div class="sicon">📄</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card red"><h3>🚫 Основные требования</h3><ul>
+            <li>Не оставлять документы на столах, стульях, подоконниках.</li><li>Не выносить документы без письменного разрешения.</li><li>Уничтожать черновики только через шредер.</li><li>Не допускать к документам пациентов, курьеров, гостей.</li>
+          </ul></div>
+          <div class="card green"><h3>✅ Правильный порядок</h3>
+            <p>Распечатали конфиденциальный документ → использовали → сразу убрали в сейф или запираемый шкаф. Черновик — в шредер.</p>
+            <div class="callout">🗣️ «Нашёл историю болезни на подоконнике — доложу».</div>
+          </div>
+        </div></div>
+        <footer class="foot"><span>Защита ПДн и медицинской информации</span><span>Слайд 9 / 14</span></footer>
+      </article>
+      <article class="slide" data-title="Внутренний обмен — только по правилам">
+        <header class="head">
+          <div><p class="kicker">Слайд 10 · внутренний обмен</p><h2>Внутренний обмен — только по правилам</h2><p class="sub">Самое частое нарушение — отправка данных не тому адресату. Перед отправкой проверяйте получателя, объём и необходимость передачи.</p></div>
+          <div class="sicon">📨</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card green"><h3>✅ Разрешённые способы</h3><ul><li>МИС.</li><li>Корпоративная почта @medorg.ru.</li><li>Утверждённая СЭД.</li><li>Лично в руки — только если уверены в получателе.</li></ul></div>
+          <div class="card"><h3>🔍 Перед отправкой</h3><ul><li>Проверить получателя: не ошиблись ли в одной букве.</li><li>Оценить объём: только нужные строки, не вся база.</li><li>Подумать: действительно ли нужна передача.</li></ul>
+          <div class="alert">Запрещено: gmail/yandex, WhatsApp, Telegram, общие чаты.</div></div>
+        </div></div>
+        <footer class="foot"><span>Защита ПДн и медицинской информации</span><span>Слайд 10 / 14</span></footer>
+      </article>
+      <article class="slide" data-title="Передача наружу — только по законным основаниям">
+        <header class="head">
+          <div><p class="kicker">Слайд 11 · внешняя передача</p><h2>Передача наружу — только по законным основаниям</h2><p class="sub">Передавать информацию внешним организациям можно только при наличии основания, минимального объёма данных и фиксации факта передачи.</p></div>
+          <div class="sicon">📤</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card"><h3>📜 Когда разрешено</h3><ul>
+            <li>По требованию законодательства: суд, прокуратура, налоговая — письменный запрос.</li>
+            <li>С письменного согласия пациента.</li>
+            <li>В рамках договора: лаборатория, страховая, подрядчик.</li>
+            <li>Для неотложной помощи — только необходимый объём.</li>
+          </ul></div>
+          <div class="card red"><h3>🧭 Алгоритм</h3><ul><li>Проверить основание.</li><li>Зафиксировать передачу в журнале.</li><li>Передать минимум данных.</li><li>Если флешка неизбежна — зашифровать.</li></ul>
+          <div class="alert">Нельзя отдавать данные по телефону незнакомцу, представившемуся «следователем».</div></div>
+        </div></div>
+        <footer class="foot"><span>Защита ПДн и медицинской информации</span><span>Слайд 11 / 14</span></footer>
+      </article>
+      <article class="slide" data-title="Самые частые ошибки сотрудников">
+        <header class="head">
+          <div><p class="kicker">Слайд 12 · анти-примеры</p><h2>Самые частые ошибки сотрудников</h2><p class="sub">Каждый пример ниже — типовой сценарий реального инцидента: от случайной отправки письма до утечки через личное устройство.</p></div>
+          <div class="sicon">⛔</div>
+        </header>
+        <div class="content">
+        <div class="card red"><h3>📋 Нарушения и последствия</h3><table>
+          <tr><th>№</th><th>Нарушение</th><th>Последствие</th></tr>
+          <tr><td>1</td><td>✖ Отправка информации не тому пациенту</td><td>Утечка, иск от пациента.</td></tr>
+          <tr><td>2</td><td>✖ Обсуждение пациентов в лифте или столовой</td><td>Разглашение медтайны, жалоба.</td></tr>
+          <tr><td>3</td><td>✖ Личная почта для работы</td><td>Взлом личного ящика → утечка.</td></tr>
+          <tr><td>4</td><td>✖ Данные на личном ноутбуке или телефоне</td><td>Потеря или кража устройства.</td></tr>
+          <tr><td>5</td><td>✖ Фото документов на телефон</td><td>Утечка через облако телефона.</td></tr>
+        </table></div>
+        <div class="callout danger-bg">🗣️ «Вы создаёте риск многомиллионного штрафа, увольнения и личной ответственности».</div></div>
+        <footer class="foot"><span>Защита ПДн и медицинской информации</span><span>Слайд 12 / 14</span></footer>
+      </article>
+      <article class="slide" data-title="Утечка — это когда данные попали не туда">
+        <header class="head">
+          <div><p class="kicker">Слайд 13 · инцидент</p><h2>Утечка — это когда данные попали не туда</h2><p class="sub">Утечка может быть случайной или злонамеренной. Если защищаемые сведения оказались у неуполномоченных лиц, ответственность всё равно наступает.</p></div>
+          <div class="sicon">🕳️</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card"><h3>📌 Определение</h3><div class="note"><b>Утечка информации</b> — несанкционированное распространение или предоставление доступа к защищаемой информации неуполномоченным лицам.</div>
+          <p>Утечка может быть случайной и злонамеренной. Обязанность сообщить сохраняется всегда.</p></div>
+          <div class="card red"><h3>📎 Примеры</h3><ul><li>📄 Потеря бумажного документа.</li><li>💻 Публикация сведений в соцсетях или чатах.</li><li>📧 Отправка не тому адресату.</li><li>🗃 Кража ноутбука или флешки.</li><li>🕵️‍♂️ Взлом.</li><li>👂 Подслушанный разговор.</li></ul></div>
+        </div></div>
+        <footer class="foot"><span>Защита ПДн и медицинской информации</span><span>Слайд 13 / 14</span></footer>
+      </article>
+      <article class="slide" data-title="Алгоритм: обнаружил утечку — делай это">
+        <header class="head">
+          <div><p class="kicker">Слайд 14 · алгоритм действий</p><h2>Алгоритм: обнаружил утечку — делай это</h2><p class="sub">Главная ошибка после обнаружения утечки — пытаться скрыть проблему или самостоятельно «почистить следы».</p></div>
+          <div class="sicon">🛑</div>
+        </header>
+        <div class="content">
+        <div class="steps">
+          <div><b>1. Прекратить действия</b><p>Не удалять файлы, не выключать компьютер, не пересылать дальше.</p></div>
+          <div><b>2. Сообщить ответственному</b><p>Руководитель подразделения, ИБ или ИТ-отдел — сразу, без ожидания.</p></div>
+          <div><b>3. Зафиксировать обстоятельства</b><p>Что, где, когда, как обнаружили, кто ещё знает.</p></div>
+          <div><b>4. Не скрывать факт</b><p>Сокрытие — отдельное нарушение с более жёсткими санкциями.</p></div>
+          <div><b>5. Содействовать расследованию</b><p>Дать пояснения и выполнить указания ИТ/ИБ.</p></div>
+        </div>
+        <div class="callout danger-bg">⏱️ Чем раньше сообщено об инциденте, тем меньше последствия. 15 минут промедления могут сделать утечку необратимой.</div></div>
+        <footer class="foot"><span>Защита ПДн и медицинской информации</span><span>Слайд 14 / 14</span></footer>
+      </article>
+  </section>
+  <div class="progress"><div class="bar"><div class="fill" id="progressFill"></div></div></div>
+</main>
+<nav class="nav" aria-label="Навигация по слайдам">
+  <button id="prevBtn" type="button">← Предыдущий</button><div class="dots" id="dots"></div><button id="nextBtn" type="button">Следующий →</button>
+</nav>
+<script>
+(function(){
+const slides=Array.from(document.querySelectorAll('.slide'));
+const prevBtn=document.getElementById('prevBtn'),nextBtn=document.getElementById('nextBtn'),dotsWrap=document.getElementById('dots'),currentNum=document.getElementById('currentNum'),totalNum=document.getElementById('totalNum'),progressFill=document.getElementById('progressFill');
+let current=0,touchStartX=0;totalNum.textContent=slides.length;
+const dots=slides.map((slide,index)=>{const d=document.createElement('button');d.className='dot';d.type='button';d.setAttribute('aria-label','Перейти к слайду '+(index+1));d.addEventListener('click',()=>goTo(index));dotsWrap.appendChild(d);return d;});
+function goTo(index){current=Math.max(0,Math.min(slides.length-1,index));slides.forEach((s,i)=>{s.classList.toggle('active',i===current);if(i===current){const c=s.querySelector('.content');if(c)c.scrollTop=0;}});dots.forEach((d,i)=>d.classList.toggle('active',i===current));prevBtn.disabled=current===0;nextBtn.disabled=current===slides.length-1;currentNum.textContent=current+1;progressFill.style.width=(((current+1)/slides.length)*100).toFixed(2)+'%';document.title=(current+1)+'/'+slides.length+' · '+(slides[current].dataset.title||'Презентация');}
+prevBtn.addEventListener('click',()=>goTo(current-1));nextBtn.addEventListener('click',()=>goTo(current+1));
+document.addEventListener('keydown',e=>{const tag=e.target&&e.target.tagName?e.target.tagName.toLowerCase():'';if(tag==='input'||tag==='textarea')return;if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();goTo(current+1);}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();goTo(current-1);}if(e.key==='Home')goTo(0);if(e.key==='End')goTo(slides.length-1);});
+document.addEventListener('touchstart',e=>{touchStartX=e.changedTouches[0].screenX;},{passive:true});
+document.addEventListener('touchend',e=>{const delta=e.changedTouches[0].screenX-touchStartX;if(Math.abs(delta)>55)goTo(current+(delta<0?1:-1));},{passive:true});
+goTo(0);
+}());
+</script>
+</body>
+</html>

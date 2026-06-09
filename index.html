@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Информационная безопасность в здравоохранении</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+:root{
+    --primary:#6366f1;
+    --secondary:#8b5cf6;
+    --accent:#06b6d4;
+    --glass:rgba(255,255,255,.12);
+    --border:rgba(255,255,255,.18);
+    --text:#ffffff;
+    --text-soft:rgba(255,255,255,.75);
+}
+
+body{
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    color:var(--text);
+    overflow-x:hidden;
+    background:
+        radial-gradient(circle at top left,#8b5cf6 0%,transparent 35%),
+        radial-gradient(circle at top right,#06b6d4 0%,transparent 35%),
+        linear-gradient(135deg,#0f172a 0%,#1e1b4b 45%,#312e81 100%);
+}
+
+body::before{
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image:
+        linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+    background-size:40px 40px;
+    pointer-events:none;
+}
+
+.container{
+    max-width:1500px;
+    margin:0 auto;
+    padding:50px 30px;
+    position:relative;
+    z-index:1;
+}
+
+.hero{
+    text-align:center;
+    margin-bottom:60px;
+}
+
+.badge{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:12px 24px;
+    border-radius:999px;
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,.12);
+    margin-bottom:24px;
+    font-size:14px;
+    font-weight:500;
+}
+
+.hero h1{
+    font-size:clamp(2.8rem,5vw,5rem);
+    line-height:1.1;
+    font-weight:800;
+    margin-bottom:20px;
+}
+
+.hero p{
+    max-width:850px;
+    margin:auto;
+    color:var(--text-soft);
+    font-size:1.15rem;
+    line-height:1.7;
+}
+
+.modules-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(360px,1fr));
+    gap:24px;
+}
+
+.card{
+    position:relative;
+    text-decoration:none;
+    color:white;
+    padding:28px;
+    border-radius:28px;
+    overflow:hidden;
+
+    background:rgba(255,255,255,.08);
+
+    backdrop-filter:blur(24px);
+
+    border:1px solid rgba(255,255,255,.15);
+
+    transition:.35s ease;
+}
+
+.card:hover{
+    transform:translateY(-8px);
+    border-color:rgba(255,255,255,.3);
+    box-shadow:
+        0 25px 50px rgba(0,0,0,.25),
+        0 0 0 1px rgba(255,255,255,.08);
+}
+
+.card::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255,255,255,.08),
+            transparent
+        );
+    pointer-events:none;
+}
+
+.icon{
+    font-size:3rem;
+    margin-bottom:18px;
+}
+
+.card h3{
+    font-size:1.25rem;
+    line-height:1.4;
+    margin-bottom:15px;
+    font-weight:700;
+}
+
+.card p{
+    color:rgba(255,255,255,.72);
+    line-height:1.65;
+    font-size:.95rem;
+    min-height:95px;
+}
+
+.meta{
+    margin-top:20px;
+    display:flex;
+    gap:15px;
+    color:rgba(255,255,255,.6);
+    font-size:.85rem;
+}
+
+.btn-link{
+    margin-top:18px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    color:#c4b5fd;
+    font-weight:600;
+}
+
+.course-info{
+    margin-top:50px;
+    padding:30px;
+
+    border-radius:28px;
+
+    background:rgba(255,255,255,.08);
+
+    backdrop-filter:blur(20px);
+
+    border:1px solid rgba(255,255,255,.15);
+}
+
+.course-info h2{
+    margin-bottom:25px;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:20px;
+}
+
+.stat{
+    text-align:center;
+}
+
+.stat-number{
+    font-size:2.3rem;
+    font-weight:800;
+}
+
+.stat-label{
+    color:rgba(255,255,255,.65);
+}
+
+.test-section{
+    margin-top:50px;
+}
+
+.test-card{
+    text-align:center;
+
+    padding:45px;
+
+    border-radius:32px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(99,102,241,.35),
+            rgba(139,92,246,.35)
+        );
+
+    backdrop-filter:blur(25px);
+
+    border:1px solid rgba(255,255,255,.18);
+}
+
+.test-card h2{
+    font-size:2rem;
+    margin-bottom:15px;
+}
+
+.test-card p{
+    color:rgba(255,255,255,.8);
+    margin-bottom:25px;
+    font-size:1.05rem;
+}
+
+.test-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+
+    text-decoration:none;
+
+    background:white;
+    color:#312e81;
+
+    padding:16px 32px;
+
+    border-radius:16px;
+
+    font-weight:700;
+
+    transition:.3s ease;
+}
+
+.test-btn:hover{
+    transform:translateY(-3px);
+}
+
+.footer{
+    margin-top:50px;
+    text-align:center;
+    color:rgba(255,255,255,.55);
+    font-size:.9rem;
+}
+
+@media(max-width:768px){
+
+    .container{
+        padding:30px 20px;
+    }
+
+    .modules-grid{
+        grid-template-columns:1fr;
+    }
+
+    .card{
+        padding:24px;
+    }
+
+    .test-card{
+        padding:30px 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <section class="hero">
+
+        <div class="badge">
+            🔒 Электронный образовательный курс
+        </div>
+
+        <h1>
+            Информационная безопасность
+            <br>
+            в здравоохранении
+        </h1>
+
+        <p>
+            Обучающий портал для сотрудников медицинских организаций.
+            Изучите все модули курса и пройдите итоговое тестирование для проверки знаний.
+        </p>
+
+    </section>
+
+    <section class="modules-grid">
+
+        <a class="card" href="presentation1.html">
+            <div class="icon">🛡️</div>
+            <h3>Основы информационной безопасности в здравоохранении</h3>
+            <p>
+                Базовые принципы информационной безопасности, основные понятия и роль сотрудников в обеспечении защиты информации.
+            </p>
+            <div class="meta">
+                <span>📖 Модуль 1</span>
+            </div>
+            <div class="btn-link">Открыть модуль →</div>
+        </a>
+
+        <a class="card" href="presentation2.html">
+            <div class="icon">📚</div>
+            <h3>Нормативно-правовая база информационной безопасности в здравоохранении</h3>
+            <p>
+                Законодательные требования, медицинская тайна, персональные данные и требования регуляторов.
+            </p>
+            <div class="meta">
+                <span>📖 Модуль 2</span>
+            </div>
+            <div class="btn-link">Открыть модуль →</div>
+        </a>
+
+        <a class="card" href="presentation3.html">
+            <div class="icon">⚠️</div>
+            <h3>Угрозы информационной безопасности в медицинских организациях</h3>
+            <p>
+                Внутренние и внешние угрозы, вредоносное программное обеспечение и типовые сценарии атак.
+            </p>
+            <div class="meta">
+                <span>📖 Модуль 3</span>
+            </div>
+            <div class="btn-link">Открыть модуль →</div>
+        </a>
+
+        <a class="card" href="presentation4.html">
+            <div class="icon">💻</div>
+            <h3>Правила работы с информационными системами</h3>
+            <p>
+                Аутентификация, управление доступом, пароли, электронная подпись и безопасная работа.
+            </p>
+            <div class="meta">
+                <span>📖 Модуль 4</span>
+            </div>
+            <div class="btn-link">Открыть модуль →</div>
+        </a>
+
+        <a class="card" href="presentation5.html">
+            <div class="icon">🔐</div>
+            <h3>Защита персональных данных и медицинской информации</h3>
+            <p>
+                Обработка, хранение, передача и защита персональных данных и сведений, составляющих медицинскую тайну.
+            </p>
+            <div class="meta">
+                <span>📖 Модуль 5</span>
+            </div>
+            <div class="btn-link">Открыть модуль →</div>
+        </a>
+
+        <a class="card" href="presentation6.html">
+            <div class="icon">🎣</div>
+            <h3>Фишинг и социальная инженерия</h3>
+            <p>
+                Современные методы мошенничества, распознавание фишинговых сообщений и защита от атак.
+            </p>
+            <div class="meta">
+                <span>📖 Модуль 6</span>
+            </div>
+            <div class="btn-link">Открыть модуль →</div>
+        </a>
+
+        <a class="card" href="presentation7.html">
+            <div class="icon">🚨</div>
+            <h3>Инциденты информационной безопасности и порядок реагирования</h3>
+            <p>
+                Действия сотрудников при выявлении инцидентов, утечек данных и подозрительных событий.
+            </p>
+            <div class="meta">
+                <span>📖 Модуль 7</span>
+            </div>
+            <div class="btn-link">Открыть модуль →</div>
+        </a>
+
+        <a class="card" href="presentation8.html">
+            <div class="icon">⚖️</div>
+            <h3>Ответственность за нарушения требований информационной безопасности</h3>
+            <p>
+                Дисциплинарная, административная и уголовная ответственность за нарушения требований ИБ.
+            </p>
+            <div class="meta">
+                <span>📖 Модуль 8</span>
+            </div>
+            <div class="btn-link">Открыть модуль →</div>
+        </a>
+
+    </section>
+
+    <section class="course-info">
+
+        <h2>📊 Информация о курсе</h2>
+
+        <div class="stats">
+
+            <div class="stat">
+                <div class="stat-number">8</div>
+                <div class="stat-label">Учебных модулей</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-number">90</div>
+                <div class="stat-label">Слайдов обучения</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-number">4+</div>
+                <div class="stat-label">Часов обучения</div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="test-section">
+
+        <div class="test-card">
+
+            <h2>
+                📝 Итоговое тестирование по курсу
+            </h2>
+
+            <p>
+                «Информационная безопасность в здравоохранении»
+            </p>
+
+            <a class="test-btn" href="test.html">
+                Пройти тестирование →
+            </a>
+
+        </div>
+
+    </section>
+
+    <div class="footer">
+        Информационная безопасность в здравоохранении • Электронный образовательный курс
+    </div>
+
+</div>
+
+</body>
+</html>

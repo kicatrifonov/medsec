@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Правила работы с информационными системами в медицинской организации</title>
+  <style>
+    :root {
+      --primary: #1B3B6F;
+      --primary-dark: #0F294F;
+      --primary-soft: #EAF3FF;
+      --safe: #0F8B6D;
+      --safe-dark: #06634D;
+      --safe-soft: #E9FBF5;
+      --accent: #2EA3A0;
+      --warning: #F59E0B;
+      --danger: #D92D20;
+      --danger-soft: #FFF1F1;
+      --ink: #18263F;
+      --muted: #617189;
+      --line: #D8E6F2;
+      --bg: #F6FBFF;
+      --white: #FFFFFF;
+      --shadow: 0 24px 70px rgba(15, 41, 79, 0.18);
+      --card-shadow: 0 14px 34px rgba(15, 41, 79, 0.10);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; min-height: 100%; }
+    body {
+      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 12%, rgba(46, 163, 160, 0.12), transparent 28%),
+        radial-gradient(circle at 92% 88%, rgba(15, 139, 109, 0.10), transparent 28%),
+        linear-gradient(135deg, #FFFFFF 0%, var(--bg) 100%);
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(27, 59, 111, 0.042) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(27, 59, 111, 0.042) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.45), rgba(0,0,0,.08));
+      z-index: 0;
+    }
+
+    .deck-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: clamp(10px, 2vh, 22px) 16px 92px;
+    }
+    .topbar {
+      width: min(1280px, 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin: 0 auto 10px;
+      flex: 0 0 auto;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--primary-dark);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+      font-size: 13px;
+    }
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--safe));
+      box-shadow: 0 10px 24px rgba(15, 139, 109, 0.24);
+      font-size: 20px;
+    }
+    .slide-counter {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 800;
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(216,230,242,.96);
+      padding: 10px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(14px);
+    }
+
+    .viewport {
+      width: min(1280px, calc(100vw - 32px));
+      height: min(calc((100vw - 32px) * 9 / 16), calc(100svh - 154px), 720px);
+      aspect-ratio: 16 / 9;
+      min-height: 0;
+      position: relative;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background: var(--white);
+      border: 1px solid rgba(216,230,242,.92);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: clamp(7px, .9vw, 13px);
+      padding: clamp(18px, 2.05vw, 32px) clamp(22px, 3vw, 44px) clamp(14px, 1.65vw, 24px);
+      opacity: 0;
+      transform: translateX(42px) scale(.988);
+      pointer-events: none;
+      transition: opacity .3s ease, transform .3s ease;
+      background:
+        radial-gradient(circle at 84% 18%, rgba(46, 163, 160, 0.13), transparent 25%),
+        radial-gradient(circle at 14% 84%, rgba(27, 59, 111, 0.055), transparent 30%),
+        linear-gradient(180deg, #FFFFFF 0%, #FAFCFF 100%);
+      overflow: hidden;
+    }
+    .slide.active { opacity: 1; transform: translateX(0) scale(1); pointer-events: auto; z-index: 2; }
+
+    .slide-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: start;
+    }
+    .kicker {
+      margin: 0 0 5px;
+      color: var(--safe);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .105em;
+      font-size: clamp(10px, .86vw, 12px);
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2 { color: var(--primary); line-height: 1.03; letter-spacing: -0.04em; }
+    h1 { font-size: clamp(34px, 4vw, 58px); }
+    h2 { font-size: clamp(26px, 2.9vw, 40px); }
+    .subtitle {
+      margin-top: 7px;
+      max-width: 1000px;
+      color: #3A4962;
+      font-size: clamp(13px, 1.16vw, 17px);
+      line-height: 1.24;
+      font-weight: 650;
+    }
+    .slide-icon {
+      min-width: 58px;
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--safe));
+      box-shadow: 0 16px 32px rgba(15, 139, 109, 0.22);
+      position: relative;
+    }
+    .slide-icon::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border: 2px solid rgba(15,139,109,.16);
+      border-radius: 23px;
+    }
+
+    .content {
+      min-height: 0;
+      display: grid;
+      align-content: start;
+      gap: clamp(8px, .95vw, 14px);
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(27,59,111,.35) transparent;
+      padding-right: 2px;
+    }
+    .content::-webkit-scrollbar { width: 8px; }
+    .content::-webkit-scrollbar-thumb { background: rgba(27,59,111,.25); border-radius: 999px; }
+    .content::-webkit-scrollbar-track { background: transparent; }
+
+    .grid-2, .grid-3, .grid-4, .hero-layout, .compare, .timeline, .doc-grid, .takeaways, .split, .triple, .steps-3, .stat-band {
+      display: grid;
+      gap: clamp(8px, 1.05vw, 14px);
+    }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .hero-layout { grid-template-columns: 1.02fr .98fr; }
+    .compare { grid-template-columns: 1.08fr .92fr; }
+    .split { grid-template-columns: .92fr 1.08fr; }
+    .timeline { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .doc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .takeaways { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .triple, .steps-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stat-band { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .card, .visual, .callout, .table-card, .note-card, .takeaway, .step, .badge-card, .rule-card {
+      min-width: 0;
+      border-radius: 18px;
+      background: rgba(255,255,255,.92);
+      border: 1px solid var(--line);
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .card, .table-card, .note-card, .badge-card, .takeaway, .step, .rule-card { padding: clamp(11px, 1.35vw, 18px); }
+    .card::before, .table-card::before, .note-card::before, .badge-card::before, .takeaway::before, .step::before, .rule-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--safe));
+    }
+    .red::before { background: linear-gradient(90deg, var(--danger), var(--warning)); }
+    .orange::before { background: linear-gradient(90deg, var(--warning), #F97316); }
+    .green::before { background: linear-gradient(90deg, var(--safe), #4ADE80); }
+    .blue::before { background: linear-gradient(90deg, var(--primary), #3B82F6); }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      color: var(--primary-dark);
+      font-weight: 900;
+      font-size: clamp(13px, 1.08vw, 16px);
+    }
+    .emoji { font-size: 20px; }
+    .body-text, ul.clean li, .step p, .table-card td, .rule-text, .small-text, .callout p {
+      font-size: clamp(11.5px, 1vw, 14.5px);
+      line-height: 1.24;
+      color: #324154;
+      font-weight: 620;
+    }
+    .body-text strong, .table-card td strong, .small-text strong { color: var(--primary-dark); }
+
+    ul.clean {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 5px;
+    }
+    ul.clean li { position: relative; padding-left: 19px; }
+    ul.clean li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: .52em;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--safe);
+      box-shadow: 0 0 0 4px rgba(15,139,109,.11);
+    }
+    ul.clean.red li::before { background: var(--danger); box-shadow: 0 0 0 4px rgba(217,45,32,.11); }
+    ul.clean.blue li::before { background: var(--primary); box-shadow: 0 0 0 4px rgba(27,59,111,.11); }
+    ul.clean.orange li::before { background: var(--warning); box-shadow: 0 0 0 4px rgba(245,158,11,.14); }
+
+    .tag-row, .title-meta, .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .tag, .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      border: 1px solid #BDECDD;
+      background: var(--safe-soft);
+      color: var(--safe-dark);
+    }
+    .tag.blue, .chip.blue { background: var(--primary-soft); border-color: #D6E6FA; color: var(--primary-dark); }
+    .tag.red, .chip.red { background: var(--danger-soft); border-color: #FFD2D2; color: #A61B14; }
+    .tag.orange, .chip.orange { background: #FFF7E6; border-color: #FFE3A3; color: #8A5A00; }
+
+    .owner-line {
+      margin-top: 14px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #324154;
+      background: rgba(255,255,255,.78);
+      border: 1px solid var(--line);
+      padding: 9px 12px;
+      border-radius: 14px;
+      box-shadow: 0 10px 24px rgba(15,41,79,.08);
+    }
+
+    .visual {
+      padding: clamp(14px, 1.5vw, 20px);
+      min-height: 0;
+      color: #fff;
+      background:
+        radial-gradient(circle at 68% 22%, rgba(255,255,255,.16) 0 18%, transparent 19%),
+        linear-gradient(135deg, var(--primary) 0%, var(--safe) 100%);
+      box-shadow: 0 22px 44px rgba(15,139,109,.18);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .visual-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .visual-box {
+      min-height: clamp(48px, 7.2vh, 68px);
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: clamp(24px, 2.5vw, 32px);
+      background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.28);
+      backdrop-filter: blur(6px);
+    }
+    .visual-title {
+      font-size: clamp(18px, 1.9vw, 24px);
+      line-height: 1.12;
+      font-weight: 900;
+      letter-spacing: -.03em;
+    }
+    .visual-note {
+      font-size: clamp(11.5px, 1.05vw, 14px);
+      line-height: 1.22;
+      opacity: .96;
+      font-weight: 650;
+    }
+
+    .table-card table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.4px;
+    }
+    .table-card th, .table-card td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid #E7EEF8;
+      vertical-align: top;
+    }
+    .table-card th {
+      color: var(--primary-dark);
+      font-size: 12px;
+      background: #F8FBFF;
+      font-weight: 900;
+    }
+
+    .alert-rule {
+      border-radius: 16px;
+      padding: 10px 12px;
+      background: linear-gradient(135deg, var(--danger-soft), #FFFFFF);
+      border: 1px solid #FFD2D2;
+      color: #A61B14;
+    }
+    .alert-rule.green {
+      background: linear-gradient(135deg, var(--safe-soft), #FFFFFF);
+      border-color: #BDECDD;
+      color: var(--safe-dark);
+    }
+    .alert-rule strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: inherit;
+    }
+    .rule-text { color: inherit; font-weight: 750; }
+
+    .callout {
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+    }
+    .callout.safe { background: linear-gradient(135deg, var(--safe), var(--safe-dark)); }
+    .callout.warn { background: linear-gradient(135deg, var(--danger), var(--warning)); }
+    .callout .icon {
+      min-width: 40px;
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,.16);
+      font-size: 21px;
+    }
+    .callout strong { display: block; font-size: 14px; line-height: 1.16; }
+    .callout p { margin-top: 2px; color: rgba(255,255,255,.94); font-size: 11.5px; line-height: 1.22; }
+
+    .stat-box, .triple-card, .doc-card {
+      border-radius: 16px;
+      padding: 12px 10px;
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 20px rgba(15,41,79,.06);
+    }
+    .stat-box strong { display: block; color: var(--safe); font-size: 18px; line-height: 1; margin-bottom: 4px; }
+    .stat-box span, .triple-card span, .doc-card span { display: block; color: #475569; font-size: 10.8px; line-height: 1.18; font-weight: 620; }
+    .triple-card { text-align: center; }
+    .triple-card .big-emoji { font-size: 24px; display: block; margin-bottom: 6px; }
+    .triple-card strong, .doc-card strong { display: block; font-size: 12.8px; color: var(--primary-dark); margin-bottom: 4px; line-height: 1.15; }
+    .doc-card .doc-icon { font-size: 21px; margin-bottom: 4px; }
+
+    .password-meter {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .meter-seg { height: 14px; border-radius: 999px; }
+    .meter-seg:nth-child(1) { background: #EF4444; }
+    .meter-seg:nth-child(2) { background: #F97316; }
+    .meter-seg:nth-child(3) { background: #F59E0B; }
+    .meter-seg:nth-child(4) { background: #84CC16; }
+    .meter-seg:nth-child(5) { background: #16A34A; }
+
+    .step {
+      min-height: 0;
+      padding-top: 36px;
+      counter-increment: stepnum;
+    }
+    .steps-3 { counter-reset: stepnum; }
+    .step::before {
+      content: counter(stepnum);
+      position: absolute;
+      top: 9px;
+      left: 11px;
+      width: 29px;
+      height: 29px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--safe));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .step h3 { font-size: 13.5px; line-height: 1.15; color: var(--primary-dark); margin-bottom: 4px; }
+
+    .takeaway {
+      min-height: 0;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .takeaway .big { font-size: 24px; line-height: 1; }
+    .takeaway strong { font-size: 12.8px; line-height: 1.12; color: var(--primary-dark); }
+    .takeaway p { font-size: 10.8px; line-height: 1.18; color: #475569; font-weight: 620; }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(216,230,242,.82);
+      color: var(--muted);
+      font-size: 10.2px;
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .progress { width: min(1280px, 100%); margin-top: 8px; display: grid; gap: 8px; }
+    .progress-bar {
+      width: 100%; height: 6px; border-radius: 999px; background: rgba(15,41,79,.10); overflow: hidden; border: 1px solid rgba(216,230,242,.82);
+    }
+    .progress-fill { width: 10%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--primary), var(--safe)); transition: width .25s ease; }
+
+    .nav {
+      position: fixed;
+      z-index: 5;
+      left: 50%; bottom: 12px;
+      transform: translateX(-50%);
+      width: min(900px, calc(100% - 28px));
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.84);
+      border: 1px solid rgba(216,230,242,.95);
+      box-shadow: 0 18px 50px rgba(15,41,79,.18);
+      backdrop-filter: blur(16px);
+    }
+    .nav button {
+      border: 0;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--safe));
+      box-shadow: 0 10px 24px rgba(15,139,109,.18);
+      transition: transform .15s ease, opacity .15s ease, filter .15s ease;
+    }
+    .nav button:hover { transform: translateY(-1px); filter: brightness(.97); }
+    .nav button:disabled { opacity: .42; cursor: not-allowed; transform: none; }
+    .dots { display: flex; justify-content: center; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+    .dot { width: 9px; height: 9px; border: 0; border-radius: 999px; padding: 0; background: rgba(15,41,79,.22); cursor: pointer; transition: width .2s ease, background .2s ease; }
+    .dot.active { width: 26px; background: var(--safe); }
+
+    @media (max-width: 980px) {
+      .deck-shell { padding: 14px 12px 118px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .viewport { width: min(100%, calc(100vw - 24px)); height: auto; max-height: none; overflow: visible; box-shadow: none; border: 0; background: transparent; }
+      .slide { display: none; position: relative; min-height: auto; overflow: visible; gap: 14px; padding: 24px 16px 20px; border-radius: 24px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+      .slide.active { display: grid; }
+      .slide-header { grid-template-columns: 1fr; }
+      .content { overflow: visible; padding-right: 0; }
+      .grid-2, .grid-3, .grid-4, .hero-layout, .compare, .timeline, .doc-grid, .takeaways, .split, .triple, .steps-3, .stat-band { grid-template-columns: 1fr; }
+      .visual-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav { grid-template-columns: 1fr 1fr; border-radius: 28px; width: calc(100% - 20px); bottom: 10px; padding: 9px; }
+      .dots { grid-column: 1 / -1; order: -1; }
+      .nav button { width: 100%; }
+      .slide-footer { flex-direction: column; align-items: flex-start; }
+      h1 { font-size: 32px; }
+      h2 { font-size: 28px; }
+      .subtitle { font-size: 17px; }
+      .slide-icon { width: 54px; height: 54px; min-width: 54px; font-size: 26px; }
+    }
+    @media (max-width: 560px) {
+      .brand { font-size: 12px; }
+      .owner-line { font-size: 13px; }
+      .dot.active { width: 22px; }
+      .card, .table-card, .note-card, .badge-card, .takeaway, .step, .doc-card, .rule-card { padding: 14px; border-radius: 16px; }
+      .callout { align-items: flex-start; }
+    }
+    @media print {
+      body { background: #fff; }
+      .topbar, .progress, .nav { display: none !important; }
+      .deck-shell { padding: 0; display: block; }
+      .viewport { width: 100%; height: auto; aspect-ratio: auto; box-shadow: none; border: 0; overflow: visible; }
+      .slide { position: relative; opacity: 1 !important; transform: none !important; pointer-events: auto; page-break-after: always; min-height: 100vh; display: grid !important; border: 0; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck-shell">
+    <div class="topbar" aria-label="Информация о презентации">
+      <div class="brand"><span class="brand-badge">🔐</span><span>ИБ в здравоохранении · правила работы с ИС</span></div>
+      <div class="slide-counter"><span id="currentNum">1</span> / <span id="totalNum">15</span></div>
+    </div>
+
+    <section class="viewport" aria-live="polite">
+      <article class="slide active" data-title="Титульный">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 01 · инструктаж</p>
+            <h1>Правила работы с информационными системами в медицинской организации</h1>
+            <p class="subtitle">Безопасная работа с учётными записями, электронной подписью и корпоративной связью</p>
+            <div class="title-meta">
+              <span class="tag blue">🔑 учётные записи</span>
+              <span class="tag">🔐 пароли</span>
+              <span class="tag">✍️ электронная подпись</span>
+              <span class="tag blue">📧 корпоративная связь</span>
+            </div>
+            <div class="owner-line"><span>[ФИО]</span><span>·</span><span>[организация]</span><span>·</span><span>2026</span></div>
+          </div>
+          <div class="slide-icon">🛡️</div>
+        </header>
+        <div class="content hero-layout">
+          <div class="visual">
+            <div class="visual-grid">
+              <div class="visual-box">💻</div>
+              <div class="visual-box">🔒</div>
+              <div class="visual-box">🧑‍⚕️</div>
+              <div class="visual-box">🔑</div>
+              <div class="visual-box">✍️</div>
+              <div class="visual-box">📨</div>
+            </div>
+            <div>
+              <div class="visual-title">Информационная система — рабочее место с цифровыми следами и персональной ответственностью</div>
+              <p class="visual-note">Монитор с замком, руки врача на клавиатуре, учётная запись, ЭП, почта и мессенджеры — всё это зона ежедневной ИБ-дисциплины.</p>
+            </div>
+          </div>
+          <div class="card red">
+            <div class="card-title"><span class="emoji">🗣️</span> Заметка спикера</div>
+            <p class="body-text">«Эта презентация — ваш личный инструктаж. Нарушите правила — ответите». После занятия сотрудник должен точно знать, как <strong>нельзя</strong> работать с паролями, учётными записями, электронной подписью, почтой, мессенджерами и внешними носителями.</p>
+            <div class="stat-band">
+              <div class="stat-box"><strong>15</strong><span>коротких блоков с практическими правилами</span></div>
+              <div class="stat-box"><strong>0</strong><span>допустимых ситуаций для передачи пароля или ЭП</span></div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Правила работы с ИС</span><span>Слайд 1 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Зачем нужны правила">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 02 · зачем это нужно</p>
+            <h2>Информационные системы — кровь цифровой больницы</h2>
+            <p class="subtitle">В медицинских системах одновременно обрабатываются данные пациентов, история лечения, исследования, финансы и служебные процессы. Ошибка одного пользователя может остановить работу всего учреждения.</p>
+          </div>
+          <div class="slide-icon">🏥</div>
+        </header>
+        <div class="content compare">
+          <div class="card">
+            <div class="card-title"><span class="emoji">🗂️</span> Что обрабатывается в системах</div>
+            <ul class="clean">
+              <li><strong>🩺 Персональные данные пациентов:</strong> ФИО, диагнозы, полисы, контактные данные, СНИЛС.</li>
+              <li><strong>📋 Электронные медицинские карты:</strong> история болезни, назначения, протоколы, выписки.</li>
+              <li><strong>🔬 Результаты исследований:</strong> анализы, МРТ, КТ, ЭКГ, заключения специалистов.</li>
+              <li><strong>💳 Финансовые сведения:</strong> ДМС, платные услуги, платежи, договоры.</li>
+              <li><strong>🏥 Служебная информация:</strong> графики, отчёты, закупки, внутренние документы.</li>
+            </ul>
+          </div>
+          <div class="card red">
+            <div class="card-title"><span class="emoji">🚨</span> Ключевое предупреждение</div>
+            <div class="alert-rule">
+              <strong>Нарушение правил работы</strong>
+              <div class="rule-text">→ утечка данных, остановка приёма, штраф до 500 000 руб., дисциплинарная, административная и уголовная ответственность.</div>
+            </div>
+            <div class="steps-3" style="margin-top:8px;">
+              <div class="step"><h3>Правила</h3><p>Пользователь выполняет инструкции и не обходит ограничения.</p></div>
+              <div class="step"><h3>Защита</h3><p>Данные доступны только тем, кому положено по роли.</p></div>
+              <div class="step"><h3>Спокойная работа</h3><p>МИС, ЭМК и почта работают без простоев и инцидентов.</p></div>
+            </div>
+          </div>
+          <div class="callout safe" style="grid-column:1 / -1;">
+            <div class="icon">🧭</div>
+            <div><strong>Заметка спикера</strong><p>«Каждое ваше действие в системе — след. Ошибка одного сотрудника парализует всю больницу, а расследование почти всегда показывает, кто и что сделал».</p></div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Правила → защита → спокойная работа</span><span>Слайд 2 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Аутентификация">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 03 · проверка личности</p>
+            <h2>Аутентификация — доказательство, что вы — это вы</h2>
+            <p class="subtitle">Перед входом система должна убедиться, что доступ получает именно тот сотрудник, которому выданы права, а не коллега, пациент или злоумышленник.</p>
+          </div>
+          <div class="slide-icon">🗝️</div>
+        </header>
+        <div class="content grid-2">
+          <div class="card blue">
+            <div class="card-title"><span class="emoji">📌</span> Определение</div>
+            <p class="body-text"><strong>Аутентификация</strong> — процесс проверки подлинности пользователя. Система должна убедиться, что вход выполняет именно тот сотрудник, которому выданы права.</p>
+            <div class="triple" style="margin-top:8px;">
+              <div class="triple-card"><span class="big-emoji">🧠</span><strong>Что вы знаете</strong><span>логин + пароль, код из SMS</span></div>
+              <div class="triple-card"><span class="big-emoji">💳</span><strong>Что вы имеете</strong><span>ЭП-токен, смарт-карта, одноразовый ключ</span></div>
+              <div class="triple-card"><span class="big-emoji">👤</span><strong>Кто вы есть</strong><span>отпечаток пальца, лицо, биометрия</span></div>
+            </div>
+          </div>
+          <div class="card green">
+            <div class="card-title"><span class="emoji">🏥</span> Как это выглядит в больнице</div>
+            <ul class="clean">
+              <li>Чаще всего используется <strong>логин + пароль</strong>.</li>
+              <li>Для юридически значимых действий применяется <strong>электронная подпись</strong>.</li>
+              <li>В крупных клиниках постепенно внедряется <strong>двухфакторная аутентификация</strong>: пароль + код из SMS или приложения.</li>
+              <li>Чем больше факторов, тем сложнее злоумышленнику войти от вашего имени.</li>
+            </ul>
+            <div class="callout" style="margin-top:8px;">
+              <div class="icon">🔒</div>
+              <div><strong>Заметка спикера</strong><p>«Пароль — самый слабый способ, но если он сложный и никому не передан — он становится достаточно надёжным».</p></div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Пароль · токен · биометрия · 2FA</span><span>Слайд 3 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Учётная запись">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 04 · персональная ответственность</p>
+            <h2>Ваша учётная запись — ваше цифровое лицо</h2>
+            <p class="subtitle">Каждому сотруднику выдаётся индивидуальная учётная запись. Общие логины вроде «registratura@clinic» недопустимы: они уничтожают персональную ответственность.</p>
+          </div>
+          <div class="slide-icon">👤</div>
+        </header>
+        <div class="content compare">
+          <div class="card red">
+            <div class="card-title"><span class="emoji">✖</span> Категорически запрещается</div>
+            <ul class="clean red">
+              <li>Передавать логин и пароль другим лицам — даже главному врачу, старшей медсестре или «проверенному» коллеге.</li>
+              <li>Использовать чужую учётную запись, даже если «у меня не работает».</li>
+              <li>Записывать пароль на стикере и клеить на монитор, под клавиатуру или в ежедневник.</li>
+              <li>Оставлять сессию незаблокированной, когда вы отходите от компьютера.</li>
+            </ul>
+            <div class="alert-rule" style="margin-top:8px;"><strong>Главное правило</strong><div class="rule-text">Все действия в системе фиксируются. Если под вашим логином кто-то украл данные — отвечать будете вы.</div></div>
+          </div>
+          <div class="card orange">
+            <div class="card-title"><span class="emoji">🧾</span> Реальный случай</div>
+            <p class="body-text">Медсестра дала свой пароль коллеге, потому что та «только быстро посмотрит расписание». Коллега случайно удалила график прививок и закрыла смену некорректно. В журнале событий всё было выполнено от имени владелицы учётной записи — ответственность понесла именно она.</p>
+            <div class="tag-row">
+              <span class="tag red">ответственность персональна</span>
+              <span class="tag blue">журнал действий</span>
+              <span class="tag">цифровой след</span>
+            </div>
+            <div class="callout warn" style="margin-top:8px;"><div class="icon">⚠️</div><div><strong>Визуальный акцент</strong><p>«Вы вошли как Иванова М.И.» означает: система считает, что все действия делает Иванова М.И., даже если за клавиатурой сидит другой человек.</p></div></div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Индивидуальная учётная запись · нельзя передавать</span><span>Слайд 4 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Управление доступом">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 05 · минимально необходимые права</p>
+            <h2>Доступ по принципу «минимально необходимых прав»</h2>
+            <p class="subtitle">Сотрудник получает доступ только к тем данным и функциям, которые нужны для выполнения его служебных обязанностей. Всё лишнее должно быть закрыто.</p>
+          </div>
+          <div class="slide-icon">🚪</div>
+        </header>
+        <div class="content grid-2">
+          <div class="table-card green">
+            <div class="card-title"><span class="emoji">📊</span> Матрица доступа</div>
+            <table>
+              <tr><th>Роль</th><th>Разрешённые данные</th><th>Не должен видеть</th></tr>
+              <tr><td><strong>Регистратор</strong></td><td>ФИО, полис, запись к врачу, расписание</td><td>Диагнозы, подробную историю болезни</td></tr>
+              <tr><td><strong>Врач</strong></td><td>Полную медкарту пациента в рамках лечения</td><td>Финансовые отчёты, зарплаты</td></tr>
+              <tr><td><strong>Бухгалтер</strong></td><td>Зарплаты, платежи, договоры, счета</td><td>Истории болезни и диагнозы</td></tr>
+            </table>
+          </div>
+          <div class="card blue">
+            <div class="card-title"><span class="emoji">🎯</span> Зачем это нужно</div>
+            <ul class="clean blue">
+              <li>Снижает риск случайного раскрытия данных.</li>
+              <li>Ограничивает ущерб, если аккаунт сотрудника скомпрометирован.</li>
+              <li>Предотвращает любопытство: просмотр чужих карт без служебной необходимости — нарушение.</li>
+              <li>Упрощает расследование инцидентов: понятно, кто имел доступ и зачем.</li>
+            </ul>
+            <div class="alert-rule green" style="margin-top:8px;"><strong>Правило</strong><div class="rule-text">Если вы видите лишнее — это нарушение настройки доступа. Сообщите администратору, не пользуйтесь лишними правами.</div></div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Роль · полномочия · минимизация доступа</span><span>Слайд 5 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Создание паролей">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 06 · парольная гигиена</p>
+            <h2>Как придумать пароль, который не взломают</h2>
+            <p class="subtitle">Хороший пароль не должен угадываться, повторяться в разных системах или быть связан с вашими личными данными.</p>
+          </div>
+          <div class="slide-icon">🔑</div>
+        </header>
+        <div class="content compare">
+          <div class="card green">
+            <div class="card-title"><span class="emoji">✔</span> Надёжный пароль должен</div>
+            <ul class="clean">
+              <li>Содержать <strong>не менее 12 символов</strong>: 8 — абсолютный минимум, но лучше 12 и больше.</li>
+              <li>Включать буквы верхнего и нижнего регистра: <strong>A-z</strong>.</li>
+              <li>Содержать цифры: <strong>0-9</strong>.</li>
+              <li>Содержать специальные символы: <strong>! @ # $ % ^ &amp; *</strong>.</li>
+              <li>Быть уникальным для каждой важной системы: почта, МИС, портал, личные сервисы.</li>
+            </ul>
+            <div class="password-meter"><div class="meter-seg"></div><div class="meter-seg"></div><div class="meter-seg"></div><div class="meter-seg"></div><div class="meter-seg"></div></div>
+          </div>
+          <div class="card red">
+            <div class="card-title"><span class="emoji">✖</span> Что нельзя использовать</div>
+            <ul class="clean red">
+              <li>Даты рождения — свои, детей, супруга, даты свадьбы.</li>
+              <li>Имена — свои, родственников, домашних животных.</li>
+              <li>Номера телефонов, кабинетов, отделений.</li>
+              <li>Простые последовательности: <strong>qwerty123</strong>, <strong>password</strong>, <strong>12345678</strong>.</li>
+            </ul>
+            <div class="alert-rule green" style="margin-top:8px;"><strong>Пример формата</strong><div class="rule-text">M@m@2026!Clinic — пример структуры, но не используйте именно этот пароль. Придумайте свой.</div></div>
+            <div class="callout" style="margin-top:8px;"><div class="icon">📌</div><div><strong>Заметка спикера</strong><p>«Не используйте один пароль везде. Утечёт один — утекут все: почта, МИС, соцсети и личные кабинеты».</p></div></div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>12+ символов · уникальность · сложность</span><span>Слайд 6 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Ошибки с паролями">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 07 · анти-примеры</p>
+            <h2>Самая частая причина взлома — вы сами</h2>
+            <p class="subtitle">Слабый пароль, стикер на мониторе или Excel-файл «Пароли.xlsx» часто опаснее сложной хакерской атаки.</p>
+          </div>
+          <div class="slide-icon">🚫</div>
+        </header>
+        <div class="content grid-2">
+          <div class="table-card red">
+            <div class="card-title"><span class="emoji">📋</span> Анти-примеры</div>
+            <table>
+              <tr><th>Ошибка</th><th>Почему плохо</th></tr>
+              <tr><td><strong>✖ Пароль на стикере под клавиатурой</strong></td><td>Уборщица, пациент, коллега или подрядчик увидит его за секунды.</td></tr>
+              <tr><td><strong>✖ Excel-файл «Пароли.xlsx»</strong></td><td>Вирус украдёт один файл — украдёт все доступы сразу.</td></tr>
+              <tr><td><strong>✖ Один пароль для всех систем</strong></td><td>Скомпрометировали почту — получили путь в МИС.</td></tr>
+              <tr><td><strong>✖ Передача пароля коллеге</strong></td><td>Коллега действует от вашего имени, а отвечаете вы.</td></tr>
+              <tr><td><strong>✖ 123456 или qwerty</strong></td><td>Такие комбинации перебираются автоматически за секунды.</td></tr>
+            </table>
+          </div>
+          <div class="card orange">
+            <div class="card-title"><span class="emoji">📊</span> Статистика и правило</div>
+            <p class="body-text">Более <strong>60% пользователей</strong> используют одинаковый пароль на работе и дома. Для злоумышленника это означает: достаточно украсть пароль в одном месте, чтобы попробовать его во всех остальных.</p>
+            <div class="alert-rule" style="margin-top:8px;"><strong>Менеджер паролей</strong><div class="rule-text">Можно использовать только тот менеджер паролей, который разрешён организацией. Нельзя хранить список паролей в заметках телефона, личной почте или мессенджере.</div></div>
+            <div class="callout warn" style="margin-top:8px;"><div class="icon">🗣️</div><div><strong>Заметка спикера</strong><p>«Пароль на бумажке — это не удобство, а открытая дверь. Если вы узнали себя — поменяйте привычку сегодня».</p></div></div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Не хранить · не повторять · не передавать</span><span>Слайд 7 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Блокировка рабочего места">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 08 · правило 30 секунд</p>
+            <h2>Отошёл на минуту? Заблокируй экран!</h2>
+            <p class="subtitle">Рабочее место с открытой МИС — это доступ к медицинской тайне. Если вы встали из-за компьютера, экран должен быть заблокирован.</p>
+          </div>
+          <div class="slide-icon">⌨️</div>
+        </header>
+        <div class="content compare">
+          <div class="card green">
+            <div class="card-title"><span class="emoji">✅</span> Обязательное требование</div>
+            <p class="body-text">При уходе от рабочего места — даже на <strong>30 секунд</strong> — необходимо заблокировать компьютер.</p>
+            <div class="alert-rule green" style="margin-top:8px;"><strong>Как быстро заблокировать Windows</strong><div class="rule-text" style="font-size:20px;">Win + L</div></div>
+            <div class="tag-row"><span class="tag">запомните комбинацию</span><span class="tag blue">работает быстро</span><span class="tag">защищает сессию</span></div>
+          </div>
+          <div class="card red">
+            <div class="card-title"><span class="emoji">⚠️</span> Если не заблокировать</div>
+            <ul class="clean red">
+              <li>Любой проходящий — пациент, посетитель, подрядчик — может увидеть медицинские карты.</li>
+              <li>Злоумышленник за пару минут скопирует файл, базу или сделает фото экрана.</li>
+              <li>Коллега может случайно отправить письмо или внести запись от вашего имени.</li>
+              <li>Инцидент будет связан с вашей учётной записью, потому что система видит ваш логин.</li>
+            </ul>
+            <div class="callout warn" style="margin-top:8px;"><div class="icon">🔒</div><div><strong>Правило</strong><p>Уходя — блокируй. Даже в ординаторской, даже в своём кабинете, даже если «я на минутку».</p></div></div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Win + L · всегда · даже на минуту</span><span>Слайд 8 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Электронная подпись">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 09 · цифровой автограф</p>
+            <h2>Электронная подпись — ваш цифровой автограф</h2>
+            <p class="subtitle">ЭП используется для подписания документов в МИС, рецептов, направлений, отчётов и других юридически значимых электронных документов.</p>
+          </div>
+          <div class="slide-icon">✍️</div>
+        </header>
+        <div class="content grid-2">
+          <div class="card green">
+            <div class="card-title"><span class="emoji">✅</span> Что даёт ЭП</div>
+            <ul class="clean">
+              <li><strong>Идентифицирует подписанта:</strong> документ подписан именно вами.</li>
+              <li><strong>Подтверждает неизменность документа:</strong> после подписи изменение становится обнаруживаемым.</li>
+              <li><strong>Придаёт юридическую силу:</strong> электронный документ становится равнозначным бумажному в предусмотренных случаях.</li>
+              <li><strong>Позволяет выполнять рабочие действия:</strong> рецепты, направления, закрытие талонов, отчёты.</li>
+            </ul>
+          </div>
+          <div class="card blue">
+            <div class="card-title"><span class="emoji">🧾</span> Виды ЭП упрощённо</div>
+            <ul class="clean blue">
+              <li><strong>Простая:</strong> логин + пароль, самый слабый вариант.</li>
+              <li><strong>Усиленная неквалифицированная:</strong> ключ на носителе, чаще на флешке/токене.</li>
+              <li><strong>Усиленная квалифицированная:</strong> самая надёжная, выдаётся аккредитованным удостоверяющим центром.</li>
+              <li><strong>На практике:</strong> врачи часто используют усиленную ЭП на токене, похожем на флешку.</li>
+            </ul>
+            <div class="callout safe" style="margin-top:8px;"><div class="icon">🏥</div><div><strong>Заметка спикера</strong><p>«Без ЭП вы не выпишете льготный рецепт, не подпишете направление и не закроете часть юридически значимых действий».</p></div></div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Идентификация · неизменность · юридическая сила</span><span>Слайд 9 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Правила работы с ЭП">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 10 · токен и PIN</p>
+            <h2>ЭП — как зубная щётка: только ваша и ничья больше</h2>
+            <p class="subtitle">Электронная подпись — это не флешка для удобства, а юридически значимый инструмент. Передача токена или PIN-кода равна передаче права подписывать документы от вашего имени.</p>
+          </div>
+          <div class="slide-icon">🔏</div>
+        </header>
+        <div class="content grid-2">
+          <div class="card green">
+            <div class="card-title"><span class="emoji">✔</span> Сотрудник обязан</div>
+            <ul class="clean">
+              <li>Хранить ключи ЭП и токен в безопасном месте: не под мышкой, не в открытом ящике стола.</li>
+              <li>Установить надёжный PIN-код на токен и не использовать очевидные комбинации.</li>
+              <li>Немедленно сообщить о потере носителя или подозрении на компрометацию.</li>
+              <li>Использовать ЭП только в рамках своих должностных полномочий.</li>
+            </ul>
+          </div>
+          <div class="card red">
+            <div class="card-title"><span class="emoji">✖</span> Категорически запрещается</div>
+            <ul class="clean red">
+              <li>Передавать токен с ЭП другому сотруднику — даже временно и «на пять минут».</li>
+              <li>Оставлять токен в компьютере после работы.</li>
+              <li>Называть PIN-код от ЭП кому бы то ни было.</li>
+              <li>Подписывать документы, смысл которых вы не проверили.</li>
+            </ul>
+            <div class="alert-rule" style="margin-top:8px;"><strong>Важно</strong><div class="rule-text">Если вашей ЭП подпишут фиктивный рецепт на наркотики — уголовное дело будет связано с владельцем ЭП.</div></div>
+          </div>
+          <div class="callout warn" style="grid-column:1 / -1;"><div class="icon">⏱️</div><div><strong>Заметка спикера</strong><p>«Потеряли токен — за 5 минут сообщите в ИТ-отдел. Они заблокируют ключ и снизят риск незаконного использования».</p></div></div>
+        </div>
+        <footer class="slide-footer"><span>Токен · PIN · не передавать · сразу сообщать</span><span>Слайд 10 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Корпоративная почта">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 11 · почта</p>
+            <h2>Почта — главный канал атак. Будьте параноиком</h2>
+            <p class="subtitle">Корпоративная почта нужна для работы, но именно через неё чаще всего приходят фишинговые письма, вредоносные вложения и ложные запросы.</p>
+          </div>
+          <div class="slide-icon">📧</div>
+        </header>
+        <div class="content compare">
+          <div class="card green">
+            <div class="card-title"><span class="emoji">✔</span> Основные правила</div>
+            <ul class="clean">
+              <li>Использовать рабочую почту только для служебных целей: не регистрироваться в соцсетях и магазинах.</li>
+              <li>Всегда проверять адрес отправителя: не только имя, но и домен — <strong>@medorg.ru</strong>, а не <strong>@gmail.com</strong>.</li>
+              <li>Не открывать вложения, если вы не ждали письмо.</li>
+              <li>Не переходить по ссылкам из писем: лучше набрать адрес вручную.</li>
+              <li>Не отправлять конфиденциальную информацию без шифрования или без крайней необходимости.</li>
+            </ul>
+          </div>
+          <div class="card red">
+            <div class="card-title"><span class="emoji">🎣</span> Признак опасности</div>
+            <div class="alert-rule"><strong>Тема письма: «Срочно! Ваш пароль истекает»</strong><div class="rule-text">Письмо со ссылкой на «обновление пароля» — классический фишинг. Не нажимайте, не вводите пароль, не пересылайте письмо коллегам.</div></div>
+            <div class="alert-rule green" style="margin-top:8px;"><strong>Действие при сомнении</strong><div class="rule-text">Не нажимать ничего. Позвонить отправителю по известному номеру или обратиться в ИТ-отдел.</div></div>
+            <div class="callout warn" style="margin-top:8px;"><div class="icon">☎️</div><div><strong>Заметка спикера</strong><p>«Если вам пришёл странный документ от “главного врача” — позвоните ему. Он, скорее всего, удивится».</p></div></div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Проверяй домен · не открывай лишнее · уточняй</span><span>Слайд 11 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Мессенджеры">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 12 · мессенджеры</p>
+            <h2>WhatsApp и Telegram — не для медицинских данных</h2>
+            <p class="subtitle">Личные мессенджеры удобны, но не являются защищённым каналом передачи медицинской тайны, персональных данных и служебных документов.</p>
+          </div>
+          <div class="slide-icon">📱</div>
+        </header>
+        <div class="content grid-2">
+          <div class="card red">
+            <div class="card-title"><span class="emoji">✖</span> Чего делать нельзя</div>
+            <ul class="clean red">
+              <li>Передавать медицинскую информацию: диагнозы, анализы, ФИО пациентов, фото документов.</li>
+              <li>Отправлять служебные документы в личные чаты или группы.</li>
+              <li>Открывать неизвестные файлы и ссылки, присланные в мессенджере.</li>
+              <li>Использовать личный телефон как постоянный архив рабочих документов.</li>
+            </ul>
+            <div class="alert-rule" style="margin-top:8px;"><strong>Реальный случай</strong><div class="rule-text">Врач отправил анализ в WhatsApp коллеге. Телефон украли, данные утекли. Штраф — 50 000 руб.</div></div>
+          </div>
+          <div class="card green">
+            <div class="card-title"><span class="emoji">✔</span> Что можно и почему осторожно</div>
+            <ul class="clean">
+              <li>Общаться на общие темы: смена, график, бытовая координация — если это разрешено политикой организации.</li>
+              <li>Использовать корпоративные защищённые мессенджеры, если они официально внедрены.</li>
+              <li>Для передачи данных использовать только МИС, защищённый обмен или разрешённые корпоративные каналы.</li>
+            </ul>
+            <div class="callout" style="margin-top:8px;"><div class="icon">📞</div><div><strong>Заметка спикера</strong><p>«Для срочного обсуждения — звоните. Для передачи данных — только МИС или защищённый обмен, утверждённый организацией».</p></div></div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Личные чаты ≠ защищённый канал</span><span>Слайд 12 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Внешние носители">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 13 · флешки и носители</p>
+            <h2>Флешки — зло, если вы не соблюдаете правила</h2>
+            <p class="subtitle">Внешний носитель легко потерять, заразить и использовать для выноса данных. Поэтому с ним нужно работать только по правилам организации.</p>
+          </div>
+          <div class="slide-icon">💾</div>
+        </header>
+        <div class="content grid-2">
+          <div class="card red">
+            <div class="card-title"><span class="emoji">⚠️</span> Риски</div>
+            <ul class="clean red">
+              <li>Флешка может быть заражена вирусом с домашнего компьютера.</li>
+              <li>Флешку легко потерять: она маленькая и может выпасть из кармана халата.</li>
+              <li>При потере флешки с ПДн пациентов потребуется разбор инцидента и уведомление РКН.</li>
+              <li>Найденная неизвестная флешка может быть специально подброшена для заражения.</li>
+            </ul>
+          </div>
+          <div class="card green">
+            <div class="card-title"><span class="emoji">✔</span> Рекомендации</div>
+            <ul class="clean">
+              <li>Использовать только разрешённые организацией носители: учтённые, промаркированные, контролируемые.</li>
+              <li>Перед использованием проверить антивирусом, если такая возможность предусмотрена.</li>
+              <li>Не копировать медицинские данные на личные флешки.</li>
+              <li>После работы с конфиденциальными данными — форматировать или шифровать носитель по регламенту.</li>
+            </ul>
+            <div class="alert-rule green" style="margin-top:8px;"><strong>Лучший вариант</strong><div class="rule-text">Не использовать флешки вообще. Передавайте данные через сеть или облачные хранилища, разрешённые организацией.</div></div>
+          </div>
+          <div class="callout warn" style="grid-column:1 / -1;"><div class="icon">☠️</div><div><strong>Заметка спикера</strong><p>«Нашли чужую флешку в регистратуре? Не вставляйте в компьютер. Отдайте ИТ-специалисту».</p></div></div>
+        </div>
+        <footer class="slide-footer"><span>Только учтённые носители · не личные флешки</span><span>Слайд 13 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Типичные нарушения">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 14 · не делайте так</p>
+            <h2>Не делайте так — список самых частых ошибок</h2>
+            <p class="subtitle">Каждый пункт ниже — не теория, а типовой путь к утечке, заражению, увольнению, проверке или уголовному делу.</p>
+          </div>
+          <div class="slide-icon">📛</div>
+        </header>
+        <div class="content compare">
+          <div class="card red">
+            <div class="card-title"><span class="emoji">🔴</span> Чек-лист нарушений</div>
+            <ul class="clean red">
+              <li>Передача учётных данных коллеге — в 30% случаев с этого начинается внутренний инцидент.</li>
+              <li>Использование чужой учётной записи: «у меня не работает, войди за меня».</li>
+              <li>Оставление компьютера без блокировки на обед или во время обхода.</li>
+              <li>Открытие подозрительного вложения «Выписка из Минздрава.exe».</li>
+              <li>Хранение паролей и медицинских данных на личном ноутбуке или телефоне.</li>
+              <li>Передача служебной информации через личную почту или мессенджер.</li>
+            </ul>
+          </div>
+          <div class="card orange">
+            <div class="card-title"><span class="emoji">💥</span> К чему это уже приводило</div>
+            <ul class="clean orange">
+              <li>утечке тысяч записей пациентов;</li>
+              <li>заражению вирусом-шифровальщиком;</li>
+              <li>остановке работы регистратуры и кабинетов;</li>
+              <li>служебным расследованиям, увольнениям и уголовным делам;</li>
+              <li>потере доверия пациентов и репутационному ущербу.</li>
+            </ul>
+            <div class="callout warn" style="margin-top:8px;"><div class="icon">🗣️</div><div><strong>Заметка спикера</strong><p>«Если вы узнали себя в одном из пунктов — срочно меняйте привычки. Это не мелочь, а потенциальный инцидент».</p></div></div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Анти-примеры · реальные инциденты</span><span>Слайд 14 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Итоги">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 15 · выводы</p>
+            <h2>Что запомнить о работе с информационными системами</h2>
+            <p class="subtitle">Безопасность ИС начинается с ежедневной дисциплины: пароль, экран, ЭП, почта и мессенджеры — это не мелочи, а основные точки риска.</p>
+          </div>
+          <div class="slide-icon">✅</div>
+        </header>
+        <div class="content">
+          <div class="takeaways">
+            <div class="takeaway"><div class="big">🔐</div><strong>Доступ к ИС — персональный</strong><p>Учётная запись и электронная подпись принадлежат только вам. Передача запрещена.</p></div>
+            <div class="takeaway"><div class="big">🔑</div><strong>Пароли должны быть сложными</strong><p>Уникальные, длинные, не связанные с личными данными и никому не передаваемые.</p></div>
+            <div class="takeaway"><div class="big">🚪</div><strong>Уходя — блокируйте экран</strong><p>Даже на минуту. Открытая сессия — открытый доступ к данным пациентов.</p></div>
+            <div class="takeaway"><div class="big">📧</div><strong>Почта и мессенджеры — зона риска</strong><p>Не открывайте подозрительное и не передавайте ПДн через WhatsApp или личную почту.</p></div>
+          </div>
+          <div class="callout safe">
+            <div class="icon">➡️</div>
+            <div><strong>Следующая тема</strong><p>Презентация №5. «Ответственность и действия при инцидентах информационной безопасности»: что делать, если случилась утечка, кого вызывать, как фиксировать и как избежать наказания.</p></div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Финальный инструктаж · переход к инцидентам</span><span>Слайд 15 / 15</span></footer>
+      </article>
+    </section>
+
+    <div class="progress" aria-hidden="true"><div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div></div>
+  </main>
+
+  <nav class="nav" aria-label="Навигация по слайдам">
+    <button id="prevBtn" type="button">← Предыдущий</button>
+    <div class="dots" id="dots"></div>
+    <button id="nextBtn" type="button">Следующий →</button>
+  </nav>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const dotsWrap = document.getElementById('dots');
+      const currentNum = document.getElementById('currentNum');
+      const totalNum = document.getElementById('totalNum');
+      const progressFill = document.getElementById('progressFill');
+      let current = 0;
+      let touchStartX = 0;
+
+      totalNum.textContent = slides.length;
+
+      const dots = slides.map((slide, index) => {
+        const dot = document.createElement('button');
+        dot.className = 'dot';
+        dot.type = 'button';
+        dot.setAttribute('aria-label', 'Перейти к слайду ' + (index + 1) + ': ' + (slide.dataset.title || ''));
+        dot.addEventListener('click', () => goTo(index));
+        dotsWrap.appendChild(dot);
+        return dot;
+      });
+
+      function goTo(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('active', i === current);
+          if (i === current) {
+            const content = slide.querySelector('.content');
+            if (content) content.scrollTop = 0;
+          }
+        });
+        dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === slides.length - 1;
+        currentNum.textContent = current + 1;
+        progressFill.style.width = (((current + 1) / slides.length) * 100).toFixed(2) + '%';
+        document.title = (current + 1) + '/' + slides.length + ' · ' + (slides[current].dataset.title || 'Презентация');
+      }
+
+      prevBtn.addEventListener('click', () => goTo(current - 1));
+      nextBtn.addEventListener('click', () => goTo(current + 1));
+
+      document.addEventListener('keydown', (event) => {
+        const tag = (event.target && event.target.tagName) ? event.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea') return;
+        if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') {
+          event.preventDefault();
+          goTo(current + 1);
+        }
+        if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+          event.preventDefault();
+          goTo(current - 1);
+        }
+        if (event.key === 'Home') goTo(0);
+        if (event.key === 'End') goTo(slides.length - 1);
+      });
+
+      document.addEventListener('touchstart', (event) => { touchStartX = event.changedTouches[0].screenX; }, { passive: true });
+      document.addEventListener('touchend', (event) => {
+        const delta = event.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(delta) > 55) goTo(current + (delta < 0 ? 1 : -1));
+      }, { passive: true });
+
+      goTo(0);
+    }());
+  </script>
+</body>
+</html>

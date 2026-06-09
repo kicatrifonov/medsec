@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ответственность за нарушения требований информационной безопасности</title>
+<style>
+:root{
+  --primary:#1B3B6F; --primary-dark:#102847; --accent:#4056A1;
+  --danger:#C62828; --danger-soft:#FFF1F1; --amber:#D97706; --amber-soft:#FFF7ED;
+  --green:#1F9D75; --green-soft:#ECFDF3; --ink:#172033; --muted:#64748B;
+  --line:#D9E2F1; --bg:#F7F8FC; --shadow:0 24px 70px rgba(16,40,71,.18);
+  --card-shadow:0 14px 34px rgba(16,40,71,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);
+  background:radial-gradient(circle at 8% 12%,rgba(64,86,161,.12),transparent 28%),
+             radial-gradient(circle at 90% 84%,rgba(198,40,40,.08),transparent 28%),
+             linear-gradient(135deg,#fff 0%,var(--bg) 100%);
+  overflow-x:hidden;
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(27,59,111,.04) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(27,59,111,.04) 1px,transparent 1px);
+  background-size:34px 34px;
+}
+.deck{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:12px 16px 92px}
+.top{width:min(1280px,100%);display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;text-transform:uppercase;letter-spacing:.03em;color:var(--primary-dark);font-size:14px}
+.brand i{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:22px;color:#fff;background:linear-gradient(135deg,var(--primary),var(--danger));box-shadow:0 10px 24px rgba(198,40,40,.20)}
+.counter{font-size:15px;font-weight:800;color:var(--muted);background:rgba(255,255,255,.82);border:1px solid var(--line);padding:10px 14px;border-radius:999px}
+.viewport{width:min(1280px,calc(100vw - 32px));height:min(calc((100vw - 32px)*9/16),calc(100svh - 154px),720px);aspect-ratio:16/9;position:relative;border-radius:28px;overflow:hidden;box-shadow:var(--shadow);background:#fff;border:1px solid rgba(217,226,241,.92)}
+.slide{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:26px 34px 20px;opacity:0;transform:translateX(42px) scale(.988);pointer-events:none;transition:opacity .3s ease,transform .3s ease;background:radial-gradient(circle at 84% 18%,rgba(64,86,161,.10),transparent 24%),radial-gradient(circle at 12% 88%,rgba(198,40,40,.06),transparent 26%),linear-gradient(180deg,#fff 0%,#FAFCFF 100%);overflow:hidden}
+.slide.active{opacity:1;transform:translateX(0) scale(1);pointer-events:auto;z-index:2}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+.kicker{margin:0 0 5px;color:var(--danger);font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.10em}
+h1,h2,h3,p{margin:0}
+h1,h2{color:var(--primary);line-height:1.03;letter-spacing:-.04em}
+h1{font-size:clamp(38px,4.3vw,62px)}
+h2{font-size:clamp(30px,3.1vw,45px)}
+.sub{margin-top:7px;color:#3A4962;font-size:clamp(15px,1.32vw,19px);line-height:1.28;font-weight:650}
+.sicon{min-width:64px;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:31px;color:#fff;background:linear-gradient(135deg,var(--primary),var(--danger));box-shadow:0 16px 32px rgba(198,40,40,.18)}
+.content{min-height:0;display:grid;align-content:start;gap:12px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}
+.content::-webkit-scrollbar{width:8px}.content::-webkit-scrollbar-thumb{background:rgba(27,59,111,.25);border-radius:999px}
+.grid,.hero,.levels,.flow,.responsibility-grid,.impact-grid,.scenario-grid,.takeaways{display:grid;gap:12px}
+.grid.two,.hero{grid-template-columns:1fr 1fr}.levels{grid-template-columns:repeat(4,1fr)}.flow.simple{grid-template-columns:repeat(3,1fr)}.responsibility-grid{grid-template-columns:repeat(5,1fr)}.impact-grid,.scenario-grid{grid-template-columns:repeat(3,1fr)}.takeaways{grid-template-columns:repeat(4,1fr)}
+.card,.visual,.level,.flow-step,.resp-card,.impact-card,.scenario-card,.take-card{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--card-shadow);position:relative;overflow:hidden}
+.card:before,.level:before,.flow-step:before,.resp-card:before,.impact-card:before,.scenario-card:before,.take-card:before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--primary),var(--accent))}
+.card.red:before,.level.red:before,.scenario-card:before{background:linear-gradient(90deg,var(--danger),var(--amber))}
+.card.green:before{background:linear-gradient(90deg,var(--green),#4ADE80)}
+.visual{background:linear-gradient(135deg,var(--primary),var(--danger));color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.visual h3,.visual p{color:#fff}.visual h3{font-size:22px;line-height:1.15}
+.visual-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.visual-grid span{min-height:60px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25)}
+.card h3,.level h3,.flow-step b,.resp-card b,.impact-card b,.scenario-card b,.take-card b{display:block;color:var(--primary-dark);font-size:17px;line-height:1.18;margin-bottom:7px}
+p,li,.note,.alert,.callout,.flow-step p,.resp-card p,.impact-card p,.scenario-card p,.take-card p,.level p{font-size:14px;line-height:1.3;color:#324154;font-weight:620}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+li{position:relative;padding-left:19px}
+li:before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:999px;background:var(--accent);box-shadow:0 0 0 4px rgba(64,86,161,.10)}
+.red li:before{background:var(--danger);box-shadow:0 0 0 4px rgba(198,40,40,.10)}
+.green li:before{background:var(--green);box-shadow:0 0 0 4px rgba(31,157,117,.10)}
+.note,.alert{border-radius:16px;padding:10px 12px;font-weight:800}
+.note{background:linear-gradient(135deg,#EEF4FF,#fff);border:1px solid #D6E6FA;color:var(--primary-dark)}
+.alert{background:linear-gradient(135deg,var(--danger-soft),#fff);border:1px solid #FFD2D2;color:#A61B14}
+.callout{border-radius:18px;padding:12px 15px;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;font-weight:800}
+.callout *,.callout{color:#fff}.danger-bg{background:linear-gradient(135deg,var(--danger),var(--amber))}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips b{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12.5px;background:#EEF4FF;color:var(--primary-dark);border:1px solid #D6E6FA}.chips .danger{background:var(--danger-soft);color:#A61B14;border-color:#FFD2D2}
+.owner{margin-top:14px;display:inline-flex;font-size:15px;font-weight:800;color:#324154;background:rgba(255,255,255,.82);border:1px solid var(--line);padding:10px 14px;border-radius:14px}
+.flow-step{padding-top:18px}.flow-step:after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--amber);font-weight:900}.flow-step:last-child:after{display:none}
+.foot{display:flex;justify-content:space-between;gap:8px;padding-top:7px;border-top:1px solid rgba(217,226,241,.82);color:var(--muted);font-size:11px;line-height:1.2;font-weight:800}
+.progress{width:min(1280px,100%);margin-top:8px}.bar{height:6px;background:rgba(27,59,111,.10);border-radius:999px;overflow:hidden;border:1px solid rgba(217,226,241,.82)}.fill{height:100%;width:10%;background:linear-gradient(90deg,var(--primary),var(--danger));transition:width .25s}
+.nav{position:fixed;z-index:5;left:50%;bottom:12px;transform:translateX(-50%);width:min(900px,calc(100% - 28px));display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:8px 10px;border-radius:999px;background:rgba(255,255,255,.86);border:1px solid rgba(217,226,241,.95);box-shadow:0 18px 50px rgba(27,59,111,.18);backdrop-filter:blur(16px)}
+.nav button{border:0;padding:12px 17px;border-radius:999px;font-size:14px;font-weight:900;cursor:pointer;white-space:nowrap;color:#fff;background:linear-gradient(135deg,var(--primary),var(--danger));box-shadow:0 10px 24px rgba(198,40,40,.16)}
+.nav button:disabled{opacity:.42;cursor:not-allowed}.dots{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}.dot{width:10px;height:10px;border:0;border-radius:999px;padding:0;background:rgba(27,59,111,.22);cursor:pointer;transition:width .2s ease,background .2s ease}.dot.active{width:30px;background:var(--danger)}
+@media(max-width:980px){
+  .deck{padding:14px 12px 118px}.top{align-items:flex-start;flex-direction:column}.viewport{width:min(100%,calc(100vw - 24px));height:auto;max-height:none;overflow:visible;box-shadow:none;border:0;background:transparent}
+  .slide{display:none;position:relative;min-height:auto;overflow:visible;padding:24px 16px 20px;border-radius:24px;border:1px solid var(--line);box-shadow:var(--shadow)}
+  .slide.active{display:grid}.head{grid-template-columns:1fr}.content{overflow:visible}
+  .hero,.grid.two,.levels,.flow.simple,.responsibility-grid,.impact-grid,.scenario-grid,.takeaways{grid-template-columns:1fr}.flow-step:after{display:none}
+  .nav{grid-template-columns:1fr 1fr;border-radius:28px;width:calc(100% - 20px);bottom:10px;padding:9px}.dots{grid-column:1/-1;order:-1}.nav button{width:100%}
+  h1{font-size:34px}h2{font-size:30px}.sub{font-size:18px}
+  p,li,.note,.alert,.callout,.flow-step p,.resp-card p,.impact-card p,.scenario-card p,.take-card p,.level p{font-size:16px}
+}
+@media(max-width:560px){.brand{font-size:12px}.card,.visual,.level,.flow-step,.resp-card,.impact-card,.scenario-card,.take-card{padding:14px;border-radius:16px}.dot.active{width:22px}h1{font-size:32px}h2{font-size:28px}.sub{font-size:17px}}
+</style>
+</head>
+<body>
+<main class="deck">
+  <div class="top">
+    <div class="brand"><i>⚖️</i><span>ИБ в здравоохранении · ответственность за нарушения</span></div>
+    <div class="counter"><span id="currentNum">1</span> / <span id="totalNum">15</span></div>
+  </div>
+  <section class="viewport" aria-live="polite">
+    
+      <article class="slide active" data-title="Ответственность за нарушения требований информационной безопасности">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 01 · титульный</p>
+            <h1>Ответственность за нарушения требований информационной безопасности</h1>
+            <p class="sub">Какие последствия наступают для сотрудника и медицинской организации при нарушении правил защиты информации</p>
+          </div>
+          <div class="sicon">⚖️</div>
+        </header>
+        <div class="content">
+        <div class="hero">
+          <div class="visual">
+            <div class="visual-grid"><span>⚖️</span><span>🔒</span><span>📄</span><span>👤</span><span>🚫</span><span>🏥</span></div>
+            <h3>Информационная безопасность — это не формальность, а зона личной и организационной ответственности</h3>
+            <p>Нарушение правил может привести к дисциплинарным мерам, штрафам, уголовной ответственности, судебным искам, потере доверия пациентов и остановке процессов.</p>
+          </div>
+          <div class="card">
+            <h3>🎯 Цель занятия</h3>
+            <ul>
+              <li>Понять, какие виды ответственности возможны за нарушения ИБ.</li>
+              <li>Разобрать, за что отвечает сотрудник, руководитель, ИТ/ИБ и организация.</li>
+              <li>Увидеть практические примеры нарушений и последствий.</li>
+              <li>Запомнить, как снизить личные риски и не усугубить инцидент.</li>
+            </ul>
+            <div class="chips"><b>⚖️ закон</b><b>📋 регламенты</b><b>👤 личная ответственность</b><b class="danger">⛔ нарушения</b></div>
+            <div class="owner">[ФИО] · [Организация] · 2026</div>
+          </div>
+        </div></div>
+        <footer class="foot"><span>Ответственность за нарушения ИБ</span><span>Слайд 1 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Почему важно знать ответственность">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 02 · зачем знать ответственность</p>
+            <h2>Почему важно знать ответственность</h2>
+            <p class="sub">Сотрудник должен понимать: каждое действие в информационной системе оставляет след, а нарушение правил может повлиять на пациента, организацию и самого сотрудника.</p>
+          </div>
+          <div class="sicon">📌</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card"><h3>🔎 Нарушение ИБ — это не «техническая мелочь»</h3><ul>
+            <li>Данные пациентов относятся к чувствительной и защищаемой информации.</li>
+            <li>Ошибки сотрудников могут привести к утечке, сбою или блокировке доступа.</li>
+            <li>Медицинская организация обязана соблюдать законы, регламенты и внутренние политики.</li>
+            <li>События в МИС, почте и служебных системах фиксируются журналами и логами.</li>
+          </ul></div>
+          <div class="card red"><h3>🚨 Возможные последствия</h3><ul>
+            <li>Штрафы для организации и должностных лиц.</li>
+            <li>Дисциплинарные взыскания для сотрудника.</li>
+            <li>Уголовные риски при разглашении тайны, незаконном доступе или вредоносных действиях.</li>
+            <li>Репутационный ущерб и жалобы пациентов.</li>
+          </ul></div>
+        </div>
+        <div class="callout danger-bg">Главная мысль: незнание правил не освобождает от ответственности, особенно если сотрудник был ознакомлен с инструкциями под подпись.</div></div>
+        <footer class="foot"><span>Ответственность за нарушения ИБ</span><span>Слайд 2 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Виды ответственности за нарушения ИБ">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 03 · виды ответственности</p>
+            <h2>Виды ответственности за нарушения ИБ</h2>
+            <p class="sub">Последствия зависят от характера нарушения: простая небрежность, нарушение локальных актов, утечка, незаконный доступ или умышленное действие.</p>
+          </div>
+          <div class="sicon">🧭</div>
+        </header>
+        <div class="content">
+        <div class="levels">
+          <div class="level"><h3>📋 Дисциплинарная</h3><p>Замечание, выговор, лишение премии по локальным правилам, увольнение при грубом нарушении.</p></div>
+          <div class="level"><h3>💰 Материальная</h3><p>Возмещение ущерба работодателю в случаях, предусмотренных трудовым законодательством и внутренними документами.</p></div>
+          <div class="level"><h3>⚖️ Административная</h3><p>Штрафы по КоАП РФ за нарушение правил обработки персональных данных, неуведомление, утечки.</p></div>
+          <div class="level red"><h3>🚔 Уголовная</h3><p>Ответственность за нарушение неприкосновенности частной жизни, незаконный доступ, вредоносные программы и нарушение правил эксплуатации.</p></div>
+        </div>
+        <div class="flow simple">
+          <div class="flow-step"><b>Нарушение правила</b><p>например, отправка данных не туда</p></div>
+          <div class="flow-step"><b>Инцидент</b><p>утечка, доступ, блокировка</p></div>
+          <div class="flow-step"><b>Ответственность</b><p>сотрудник + организация</p></div>
+        </div></div>
+        <footer class="foot"><span>Ответственность за нарушения ИБ</span><span>Слайд 3 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Локальные акты организации обязательны">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 04 · локальные акты</p>
+            <h2>Локальные акты организации обязательны</h2>
+            <p class="sub">Правила ИБ закрепляются не только в законах, но и во внутренних документах медицинской организации. Их нарушение может стать основанием для взыскания.</p>
+          </div>
+          <div class="sicon">📄</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card"><h3>📚 Что обычно регулируют документы</h3><ul>
+            <li>Порядок работы с персональными данными и медицинской тайной.</li>
+            <li>Правила использования МИС, СЭД, почты, мессенджеров и носителей.</li>
+            <li>Порядок выдачи, хранения и использования учётных записей и ЭП.</li>
+            <li>Алгоритм уведомления об инцидентах и подозрительных событиях.</li>
+          </ul></div>
+          <div class="card red"><h3>✍️ Под подпись — значит обязательно</h3>
+            <p>Если сотрудник ознакомлен с политикой ИБ, положением о ПДн, инструкциями и регламентами, он обязан соблюдать их в ежедневной работе.</p>
+            <div class="alert">Фраза «я не знал» не работает, если сотрудник прошёл инструктаж и подписал ознакомление.</div>
+          </div>
+        </div>
+        <div class="callout">📌 Локальные правила превращают общие требования закона в конкретные действия: что можно, что нельзя и кому сообщать.</div></div>
+        <footer class="foot"><span>Ответственность за нарушения ИБ</span><span>Слайд 4 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Административная ответственность: персональные данные">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 05 · административная ответственность</p>
+            <h2>Административная ответственность: персональные данные</h2>
+            <p class="sub">КоАП РФ предусматривает штрафы за нарушения законодательства о персональных данных. Размер зависит от состава нарушения, повторности и статуса нарушителя.</p>
+          </div>
+          <div class="sicon">💰</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card"><h3>⚖️ За что могут штрафовать</h3><ul>
+            <li>Обработка ПДн без законного основания или не в заявленных целях.</li>
+            <li>Нарушение порядка получения согласия субъекта ПДн.</li>
+            <li>Невыполнение обязанностей оператора ПДн.</li>
+            <li>Нарушение требований к хранению, уточнению, блокированию или уничтожению данных.</li>
+            <li>Неуведомление регулятора о нарушении прав субъектов ПДн.</li>
+          </ul></div>
+          <div class="card red"><h3>📈 Штрафы могут быть значительными</h3>
+            <p>По ст. 13.11 КоАП РФ штрафы зависят от конкретной части статьи: для граждан, должностных лиц, ИП и организаций установлены разные диапазоны.</p>
+            <div class="alert">Для организаций по отдельным составам штрафы могут достигать миллионов рублей, а при крупных и повторных утечках — рассчитываться в процентах от выручки с установленными пределами.</div>
+          </div>
+        </div>
+        <div class="note">Важно: точный состав правонарушения определяют юристы и ответственные лица организации после анализа обстоятельств.</div></div>
+        <footer class="foot"><span>Ответственность за нарушения ИБ</span><span>Слайд 5 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Ответственность за утечки и несообщение">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 06 · утечки и уведомления</p>
+            <h2>Ответственность за утечки и несообщение</h2>
+            <p class="sub">После утечки важно не только локализовать проблему, но и выполнить обязательные процедуры уведомления и расследования по регламенту организации.</p>
+          </div>
+          <div class="sicon">📤</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card red"><h3>🚨 Что считается опасной ситуацией</h3><ul>
+            <li>ПДн или медицинская информация попали не тому адресату.</li>
+            <li>Файл с данными пациентов оказался в мессенджере, личной почте или интернете.</li>
+            <li>Утерян носитель с ПДн: флешка, ноутбук, бумажная выписка.</li>
+            <li>Злоумышленник получил доступ к базе, МИС, почте или сетевой папке.</li>
+          </ul></div>
+          <div class="card"><h3>📢 Почему нельзя молчать</h3>
+            <p>Неуведомление ответственных лиц мешает оценить масштаб утечки, выполнить обязанности перед регулятором, предупредить пациентов и остановить распространение данных.</p>
+            <div class="alert">Сокрытие утечки обычно оценивается строже, чем добросовестное и быстрое сообщение об ошибке.</div>
+          </div>
+        </div>
+        <div class="flow simple">
+          <div class="flow-step"><b>Обнаружил</b><p>не тот адресат, файл, доступ</p></div>
+          <div class="flow-step"><b>Сообщил</b><p>руководителю, ИБ, ИТ</p></div>
+          <div class="flow-step"><b>Зафиксировали</b><p>расследование и меры</p></div>
+        </div></div>
+        <footer class="foot"><span>Ответственность за нарушения ИБ</span><span>Слайд 6 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Ответственность за разглашение медицинской тайны">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 07 · медицинская тайна</p>
+            <h2>Ответственность за разглашение медицинской тайны</h2>
+            <p class="sub">Медицинская тайна защищает факт обращения, диагноз, результаты обследований, сведения о лечении и иные данные о здоровье пациента.</p>
+          </div>
+          <div class="sicon">🏥</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card"><h3>🔒 Что нельзя разглашать</h3><ul>
+            <li>Факт обращения пациента за медицинской помощью.</li>
+            <li>Диагноз, результаты анализов, обследований, назначения.</li>
+            <li>Сведения об инвалидности, беременности, ВИЧ-статусе, психическом здоровье.</li>
+            <li>Любые сведения о пациенте, полученные при исполнении обязанностей.</li>
+          </ul></div>
+          <div class="card red"><h3>🚫 Типовые нарушения</h3><ul>
+            <li>Обсуждение пациента в коридоре, лифте, столовой или дома.</li>
+            <li>Передача диагноза знакомым, родственникам без законного основания.</li>
+            <li>Публикация фото документов, экрана МИС или результатов обследований.</li>
+            <li>Просмотр карты пациента «из любопытства».</li>
+          </ul></div>
+        </div>
+        <div class="callout danger-bg">По ст. 137 УК РФ незаконное собирание или распространение сведений о частной жизни может повлечь уголовную ответственность, если есть состав преступления.</div></div>
+        <footer class="foot"><span>Ответственность за нарушения ИБ</span><span>Слайд 7 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Уголовная ответственность за действия с компьютерной информацией">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 08 · компьютерные преступления</p>
+            <h2>Уголовная ответственность за действия с компьютерной информацией</h2>
+            <p class="sub">Если нарушение связано с незаконным доступом, вредоносными программами или нарушением правил эксплуатации систем, возможны уголовно-правовые последствия.</p>
+          </div>
+          <div class="sicon">💻</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card red"><h3>🚔 Статьи УК РФ, которые могут применяться</h3><ul>
+            <li><b>Ст. 272:</b> неправомерный доступ к охраняемой законом компьютерной информации.</li>
+            <li><b>Ст. 272.1:</b> незаконные использование, передача, сбор или хранение компьютерной информации, содержащей персональные данные.</li>
+            <li><b>Ст. 273:</b> создание, использование и распространение вредоносных компьютерных программ.</li>
+            <li><b>Ст. 274:</b> нарушение правил эксплуатации средств хранения, обработки или передачи компьютерной информации.</li>
+          </ul></div>
+          <div class="card"><h3>📌 Примеры опасных действий</h3><ul>
+            <li>Использование чужой учётной записи для доступа к данным.</li>
+            <li>Копирование базы пациентов без служебной необходимости.</li>
+            <li>Запуск неизвестной программы или скрипта в рабочей сети.</li>
+            <li>Нарушение правил эксплуатации, из-за которого данные уничтожены, заблокированы или скопированы.</li>
+          </ul></div>
+        </div></div>
+        <footer class="foot"><span>Ответственность за нарушения ИБ</span><span>Слайд 8 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Личная ответственность сотрудника">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 09 · ответственность сотрудника</p>
+            <h2>Личная ответственность сотрудника</h2>
+            <p class="sub">Сотрудник отвечает за действия, совершённые под его учётной записью, за соблюдение инструкций и за своевременное сообщение об инцидентах.</p>
+          </div>
+          <div class="sicon">👤</div>
+        </header>
+        <div class="content">
+        <div class="responsibility-grid">
+          <div class="resp-card"><b>🔐 Учётная запись</b><p>Не передавать логин, пароль, коды и доступ другим лицам.</p></div>
+          <div class="resp-card"><b>📄 Документы</b><p>Не оставлять бумажные и электронные данные без контроля.</p></div>
+          <div class="resp-card"><b>📧 Передача данных</b><p>Проверять адресата, канал и объём перед отправкой.</p></div>
+          <div class="resp-card"><b>📢 Инциденты</b><p>Сообщать о подозрениях сразу, не скрывать ошибку.</p></div>
+          <div class="resp-card"><b>📋 Регламенты</b><p>Соблюдать локальные акты и инструкции, с которыми ознакомлен.</p></div>
+        </div>
+        <div class="alert">Если под вашим логином кто-то просмотрел, удалил, скопировал или отправил данные, сначала будут проверять владельца учётной записи и его действия.</div></div>
+        <footer class="foot"><span>Ответственность за нарушения ИБ</span><span>Слайд 9 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Пароли и электронная подпись: зона повышенной ответственности">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 10 · пароли и ЭП</p>
+            <h2>Пароли и электронная подпись: зона повышенной ответственности</h2>
+            <p class="sub">Учётные данные и электронная подпись подтверждают личность сотрудника в цифровой среде. Их передача фактически передаёт ваши полномочия другому человеку.</p>
+          </div>
+          <div class="sicon">🔑</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card"><h3>✅ Обязанности сотрудника</h3><ul>
+            <li>Хранить пароль, PIN-код и токен ЭП в тайне.</li>
+            <li>Не передавать ЭП коллегам, руководителю или «на пять минут».</li>
+            <li>Не оставлять токен в компьютере после работы.</li>
+            <li>Немедленно сообщать о потере носителя или подозрении на компрометацию.</li>
+          </ul></div>
+          <div class="card red"><h3>✖ Опасные нарушения</h3><ul>
+            <li>Подписать документ чужой ЭП.</li>
+            <li>Дать пароль коллеге для входа в МИС.</li>
+            <li>Хранить PIN от токена на бумажке рядом с рабочим местом.</li>
+            <li>Оставить открытую сессию или подключенный токен без присмотра.</li>
+          </ul></div>
+        </div>
+        <div class="callout danger-bg">ЭП — это цифровой автограф. Если вашей ЭП подписан документ, объяснять придётся владельцу подписи.</div></div>
+        <footer class="foot"><span>Ответственность за нарушения ИБ</span><span>Слайд 10 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Что грозит медицинской организации">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 11 · последствия для организации</p>
+            <h2>Что грозит медицинской организации</h2>
+            <p class="sub">Нарушения ИБ затрагивают не только конкретного сотрудника. Ответственность и ущерб могут лечь на всю организацию.</p>
+          </div>
+          <div class="sicon">🏥</div>
+        </header>
+        <div class="content">
+        <div class="impact-grid">
+          <div class="impact-card"><b>💰 Штрафы и проверки</b><p>Регуляторные меры, предписания, расходы на устранение нарушений.</p></div>
+          <div class="impact-card"><b>📉 Репутационный ущерб</b><p>Потеря доверия пациентов, жалобы, негативные публикации.</p></div>
+          <div class="impact-card"><b>⏱ Простой процессов</b><p>Остановка регистратуры, МИС, лабораторных и административных процессов.</p></div>
+          <div class="impact-card"><b>⚖️ Судебные риски</b><p>Иски пациентов, претензии партнёров, внутренние расследования.</p></div>
+          <div class="impact-card"><b>🛠 Восстановление</b><p>Расходы на экспертизу, восстановление систем, обучение, усиление защиты.</p></div>
+          <div class="impact-card"><b>👥 Кадровые последствия</b><p>Взыскания, изменения доступа, пересмотр процессов, увольнения.</p></div>
+        </div>
+        <div class="callout">Организация отвечает за систему защиты, но сотрудники отвечают за соблюдение правил внутри этой системы.</div></div>
+        <footer class="foot"><span>Ответственность за нарушения ИБ</span><span>Слайд 11 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Что грозит сотруднику">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 12 · последствия для сотрудника</p>
+            <h2>Что грозит сотруднику</h2>
+            <p class="sub">Реальные последствия зависят от тяжести нарушения, формы вины, ущерба, повторности и того, сообщил ли сотрудник о проблеме вовремя.</p>
+          </div>
+          <div class="sicon">🧑‍⚕️</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card"><h3>📋 Возможные меры</h3><ul>
+            <li>Беседа, дополнительный инструктаж, ограничение доступа.</li>
+            <li>Дисциплинарное взыскание: замечание или выговор.</li>
+            <li>Лишение стимулирующих выплат — если предусмотрено локальными документами.</li>
+            <li>Увольнение при грубом нарушении или утрате доверия.</li>
+            <li>Материальная, административная или уголовная ответственность при наличии оснований.</li>
+          </ul></div>
+          <div class="card red"><h3>⚠️ Что усугубляет ситуацию</h3><ul>
+            <li>Сокрытие инцидента и попытка удалить следы.</li>
+            <li>Повторное нарушение после обучения и предупреждения.</li>
+            <li>Умышленная передача данных или доступ без служебной необходимости.</li>
+            <li>Отказ содействовать расследованию.</li>
+          </ul></div>
+        </div>
+        <div class="note">Добросовестное и быстрое сообщение об ошибке обычно снижает последствия и помогает организации локализовать ущерб.</div></div>
+        <footer class="foot"><span>Ответственность за нарушения ИБ</span><span>Слайд 12 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Типовые нарушения и возможные последствия">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 13 · практические сценарии</p>
+            <h2>Типовые нарушения и возможные последствия</h2>
+            <p class="sub">Практические примеры помогают увидеть, как обычная ошибка превращается в инцидент и ответственность.</p>
+          </div>
+          <div class="sicon">🧩</div>
+        </header>
+        <div class="content">
+        <div class="scenario-grid">
+          <div class="scenario-card"><b>📧 Отправил не тому адресату</b><p>Инцидент: утечка ПДн или медтайны. Последствия: расследование, уведомления, взыскание, жалоба пациента.</p></div>
+          <div class="scenario-card"><b>🔑 Дал пароль коллеге</b><p>Инцидент: действия от вашего имени. Последствия: проверка владельца учётной записи, взыскание, ограничение доступа.</p></div>
+          <div class="scenario-card"><b>📱 Отправил анализ в мессенджер</b><p>Инцидент: передача через неразрешённый канал. Последствия: утечка, жалоба, дисциплинарные меры.</p></div>
+          <div class="scenario-card"><b>💾 Потерял флешку</b><p>Инцидент: потеря носителя. Последствия: расследование, риск уведомления регулятора, взыскание.</p></div>
+          <div class="scenario-card"><b>👀 Смотрел карту знакомого</b><p>Инцидент: доступ без служебной необходимости. Последствия: дисциплинарная и возможная правовая ответственность.</p></div>
+          <div class="scenario-card"><b>🧹 Удалил письма после ошибки</b><p>Инцидент усугублён: потеря следов. Последствия: более жёсткая оценка действий сотрудника.</p></div>
+        </div></div>
+        <footer class="foot"><span>Ответственность за нарушения ИБ</span><span>Слайд 13 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Как снизить личные риски">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 14 · как избежать ответственности</p>
+            <h2>Как снизить личные риски</h2>
+            <p class="sub">Лучший способ избежать ответственности — соблюдать регламенты, не действовать в обход правил и своевременно сообщать о подозрительных ситуациях.</p>
+          </div>
+          <div class="sicon">🛡️</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card green"><h3>✅ Делайте так</h3><ul>
+            <li>Используйте данные только в служебных целях.</li>
+            <li>Проверяйте адресата и канал передачи перед отправкой.</li>
+            <li>Блокируйте компьютер при уходе с рабочего места.</li>
+            <li>Не передавайте пароль, ЭП, токен, коды и доступ.</li>
+            <li>Сообщайте о подозрениях и ошибках сразу.</li>
+            <li>Следуйте инструкциям ИТ/ИБ и участвуйте в обучении.</li>
+          </ul></div>
+          <div class="card red"><h3>⛔ Не делайте так</h3><ul>
+            <li>Не скрывайте инциденты.</li>
+            <li>Не удаляйте файлы, письма и журналы.</li>
+            <li>Не пересылайте ПДн через личную почту или мессенджеры.</li>
+            <li>Не смотрите данные пациентов из любопытства.</li>
+            <li>Не копируйте базы на флешки и личные устройства.</li>
+            <li>Не подписывайте документы чужой ЭП и не передавайте свою.</li>
+          </ul></div>
+        </div>
+        <div class="callout">Формула безопасного поведения: сомневаюсь → останавливаюсь → уточняю → сообщаю → действую по регламенту.</div></div>
+        <footer class="foot"><span>Ответственность за нарушения ИБ</span><span>Слайд 14 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Что нужно запомнить">
+        <header class="head">
+          <div>
+            <p class="kicker">Слайд 15 · итоги</p>
+            <h2>Что нужно запомнить</h2>
+            <p class="sub">Ответственность за нарушения ИБ — реальна. Но большинство рисков можно снизить простыми действиями: соблюдать правила, думать перед передачей данных и вовремя сообщать.</p>
+          </div>
+          <div class="sicon">✅</div>
+        </header>
+        <div class="content">
+        <div class="takeaways">
+          <div class="take-card"><b>⚖️ Нарушения ИБ имеют последствия</b><p>Дисциплинарные, материальные, административные, уголовные и репутационные.</p></div>
+          <div class="take-card"><b>👤 Учётная запись — ваша ответственность</b><p>Все действия под вашим логином будут проверяться и анализироваться.</p></div>
+          <div class="take-card"><b>🔒 ПДн и медтайна требуют строгого режима</b><p>Передача, хранение и доступ допускаются только по служебной необходимости.</p></div>
+          <div class="take-card"><b>📢 Сообщение снижает последствия</b><p>Сокрытие ошибки почти всегда хуже самой ошибки.</p></div>
+        </div>
+        <div class="callout danger-bg">Главное правило: не нарушать, не скрывать, не действовать самовольно. При сомнении — сообщить ответственному лицу.</div></div>
+        <footer class="foot"><span>Ответственность за нарушения ИБ</span><span>Слайд 15 / 15</span></footer>
+      </article>
+  </section>
+  <div class="progress"><div class="bar"><div class="fill" id="progressFill"></div></div></div>
+</main>
+<nav class="nav" aria-label="Навигация по слайдам">
+  <button id="prevBtn" type="button">← Предыдущий</button>
+  <div class="dots" id="dots"></div>
+  <button id="nextBtn" type="button">Следующий →</button>
+</nav>
+<script>
+(function(){
+const slides=Array.from(document.querySelectorAll('.slide'));
+const prevBtn=document.getElementById('prevBtn'),nextBtn=document.getElementById('nextBtn'),dotsWrap=document.getElementById('dots'),currentNum=document.getElementById('currentNum'),totalNum=document.getElementById('totalNum'),progressFill=document.getElementById('progressFill');
+let current=0,touchStartX=0; totalNum.textContent=slides.length;
+const dots=slides.map((slide,index)=>{const d=document.createElement('button');d.className='dot';d.type='button';d.setAttribute('aria-label','Перейти к слайду '+(index+1));d.addEventListener('click',()=>goTo(index));dotsWrap.appendChild(d);return d;});
+function goTo(index){current=Math.max(0,Math.min(slides.length-1,index));slides.forEach((s,i)=>{s.classList.toggle('active',i===current);if(i===current){const c=s.querySelector('.content'); if(c)c.scrollTop=0;}});dots.forEach((d,i)=>d.classList.toggle('active',i===current));prevBtn.disabled=current===0;nextBtn.disabled=current===slides.length-1;currentNum.textContent=current+1;progressFill.style.width=(((current+1)/slides.length)*100).toFixed(2)+'%';document.title=(current+1)+'/'+slides.length+' · '+(slides[current].dataset.title||'Презентация');}
+prevBtn.addEventListener('click',()=>goTo(current-1));nextBtn.addEventListener('click',()=>goTo(current+1));
+document.addEventListener('keydown',e=>{const tag=e.target&&e.target.tagName?e.target.tagName.toLowerCase():'';if(tag==='input'||tag==='textarea')return;if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();goTo(current+1);}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();goTo(current-1);}if(e.key==='Home')goTo(0);if(e.key==='End')goTo(slides.length-1);});
+document.addEventListener('touchstart',e=>{touchStartX=e.changedTouches[0].screenX;},{passive:true});
+document.addEventListener('touchend',e=>{const delta=e.changedTouches[0].screenX-touchStartX;if(Math.abs(delta)>55)goTo(current+(delta<0?1:-1));},{passive:true});
+goTo(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Фишинг и социальная инженерия</title>
+<style>
+:root{--p:#1B3B6F;--pd:#102847;--cy:#0E7490;--g:#1F9D75;--gs:#EAFBF4;--o:#F97316;--r:#D92D20;--rs:#FFF1F1;--ink:#172033;--mut:#64748B;--line:#D9E5F0;--bg:#F5FBFF;--sh:0 24px 70px rgba(16,40,71,.18);--csh:0 14px 34px rgba(16,40,71,.10)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 8% 12%,rgba(31,157,117,.12),transparent 28%),radial-gradient(circle at 90% 84%,rgba(249,115,22,.11),transparent 30%),linear-gradient(135deg,#fff 0%,var(--bg) 100%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(27,59,111,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(27,59,111,.04) 1px,transparent 1px);background-size:34px 34px;z-index:0}
+.deck{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:clamp(10px,2vh,22px) 16px 92px}
+.top{width:min(1280px,100%);display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:14px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;text-transform:uppercase;letter-spacing:.03em;color:var(--pd);font-size:14px}.brand i{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--p),var(--g));color:white;font-style:normal;font-size:22px;box-shadow:0 10px 24px rgba(31,157,117,.24)}
+.counter{font-weight:800;color:var(--mut);background:rgba(255,255,255,.80);border:1px solid var(--line);padding:10px 14px;border-radius:999px}
+.viewport{width:min(1280px,calc(100vw - 32px));height:min(calc((100vw - 32px)*9/16),calc(100svh - 154px),720px);aspect-ratio:16/9;position:relative;border-radius:28px;overflow:hidden;box-shadow:var(--sh);background:white;border:1px solid rgba(217,229,240,.92)}
+.slide{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(7px,.9vw,13px);padding:clamp(18px,2vw,30px) clamp(22px,2.7vw,40px) clamp(14px,1.55vw,22px);opacity:0;transform:translateX(42px) scale(.988);pointer-events:none;transition:.3s;background:radial-gradient(circle at 84% 18%,rgba(31,157,117,.11),transparent 25%),radial-gradient(circle at 12% 88%,rgba(249,115,22,.08),transparent 28%),linear-gradient(180deg,#fff,#FAFCFF);overflow:hidden}
+.slide.active{opacity:1;transform:translateX(0) scale(1);pointer-events:auto;z-index:2}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px}.kicker{margin:0 0 5px;color:var(--g);font-weight:900;text-transform:uppercase;letter-spacing:.105em;font-size:clamp(11px,.96vw,13px)}h1,h2,h3,p{margin:0}h1,h2{color:var(--p);line-height:1.03;letter-spacing:-.04em}h1{font-size:clamp(40px,4.45vw,66px)}h2{font-size:clamp(31px,3.25vw,47px)}.sub{margin-top:7px;color:#3A4962;font-size:clamp(15px,1.34vw,20px);line-height:1.28;font-weight:650}
+.sicon{min-width:64px;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:31px;color:white;background:linear-gradient(135deg,var(--p),var(--g));box-shadow:0 16px 32px rgba(31,157,117,.22)}
+.content{min-height:0;display:grid;align-content:start;gap:clamp(8px,.95vw,14px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}.content::-webkit-scrollbar{width:8px}.content::-webkit-scrollbar-thumb{background:rgba(27,59,111,.25);border-radius:999px}
+.grid,.hero{display:grid;gap:clamp(8px,1.05vw,14px)}.two,.hero{grid-template-columns:1fr 1fr}.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.steps,.checks{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.takeaways{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card,.level,.steps div,.checks div,.takeaways div,.visual{background:rgba(255,255,255,.93);border:1px solid var(--line);border-radius:18px;padding:clamp(13px,1.55vw,21px);box-shadow:var(--csh);position:relative;overflow:hidden}.card:before,.level:before,.steps div:before,.checks div:before,.takeaways div:before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--p),var(--g))}.red:before{background:linear-gradient(90deg,var(--r),#FF7A59)}.green:before{background:linear-gradient(90deg,var(--g),#4ADE80)}
+.card h3,.level h3,.visual h3,.steps b,.checks b,.takeaways b{font-size:clamp(15px,1.25vw,19px);line-height:1.18;color:var(--pd);margin-bottom:7px;display:block}.visual{background:linear-gradient(135deg,var(--p),var(--g));color:white;display:flex;flex-direction:column;justify-content:space-between}.visual h3,.visual p{color:white}.visual-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.visual-grid span{min-height:clamp(48px,7.2vh,68px);border-radius:16px;display:grid;place-items:center;font-size:clamp(28px,2.85vw,38px);background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}
+p,li,.note,.alert,.callout,.steps p,.checks p,.takeaways p,.level p{font-size:clamp(13px,1.12vw,16.5px);line-height:1.32;color:#324154;font-weight:620}ul{list-style:none;padding:0;margin:0;display:grid;gap:5px}li{position:relative;padding-left:19px}li:before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:999px;background:var(--g);box-shadow:0 0 0 4px rgba(31,157,117,.11)}.red li:before{background:var(--r);box-shadow:0 0 0 4px rgba(217,45,32,.11)}.green li:before{background:var(--g);box-shadow:0 0 0 4px rgba(31,157,117,.11)}
+.alert,.note{border-radius:16px;padding:10px 12px;background:linear-gradient(135deg,var(--rs),#fff);border:1px solid #FFD2D2;color:#A61B14;font-weight:800}.note{background:linear-gradient(135deg,var(--gs),#fff);border-color:#C5F2D2;color:#106C36}.callout{border-radius:18px;padding:12px 15px;background:linear-gradient(135deg,var(--p),var(--g));color:white;font-weight:800}.callout *,.callout{color:white}.danger-bg{background:linear-gradient(135deg,var(--r),var(--o))}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.chips b{padding:6px 10px;border-radius:999px;font-size:12.5px;background:var(--gs);color:#106C36;border:1px solid #C5F2D2}.chips .danger{background:var(--rs);color:#A61B14;border-color:#FFD2D2}.owner{margin-top:14px;display:inline-flex;font-size:16px;font-weight:800;color:#324154;background:rgba(255,255,255,.78);border:1px solid var(--line);padding:10px 14px;border-radius:14px}
+.foot{display:flex;justify-content:space-between;gap:8px;padding-top:7px;border-top:1px solid rgba(217,229,240,.82);color:var(--mut);font-size:11.4px;line-height:1.2;font-weight:800}.progress{width:min(1280px,100%);margin-top:8px}.bar{height:6px;background:rgba(27,59,111,.10);border-radius:999px;overflow:hidden;border:1px solid rgba(217,229,240,.82)}.fill{height:100%;width:10%;background:linear-gradient(90deg,var(--p),var(--g));transition:.25s}
+.nav{position:fixed;z-index:5;left:50%;bottom:12px;transform:translateX(-50%);width:min(900px,calc(100% - 28px));display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:8px 10px;border-radius:999px;background:rgba(255,255,255,.84);border:1px solid rgba(217,229,240,.95);box-shadow:0 18px 50px rgba(27,59,111,.18);backdrop-filter:blur(16px)}button{border:0;padding:12px 17px;border-radius:999px;font-size:14.5px;font-weight:900;cursor:pointer;white-space:nowrap;color:#fff;background:linear-gradient(135deg,var(--p),var(--g));box-shadow:0 10px 24px rgba(31,157,117,.18)}button:disabled{opacity:.42;cursor:not-allowed}.dots{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}.dot{width:10px;height:10px;padding:0;background:rgba(27,59,111,.22);box-shadow:none}.dot.active{width:30px;background:var(--g)}
+@media(max-width:980px){.deck{padding:14px 12px 118px}.top{align-items:flex-start;flex-direction:column}.viewport{width:min(100%,calc(100vw - 24px));height:auto;overflow:visible;box-shadow:none;border:0;background:transparent}.slide{display:none;position:relative;overflow:visible;border-radius:24px;border:1px solid var(--line);box-shadow:var(--sh);padding:24px 16px 20px}.slide.active{display:grid}.head{grid-template-columns:1fr}.content{overflow:visible}.two,.hero,.levels,.steps,.checks,.takeaways{grid-template-columns:1fr}.visual-grid{grid-template-columns:repeat(2,1fr)}.nav{grid-template-columns:1fr 1fr;border-radius:28px;width:calc(100% - 20px);bottom:10px}.dots{grid-column:1/-1;order:-1}.nav button{width:100%}h1{font-size:36px}h2{font-size:31px}.sub{font-size:18.5px;line-height:1.32}.foot{flex-direction:column;align-items:flex-start}p,li,.note,.alert,.callout,.steps p,.checks p,.takeaways p,.level p{font-size:16px;line-height:1.34}.card h3,.level h3,.visual h3,.steps b,.checks b,.takeaways b{font-size:18px}}
+@media(max-width:560px){.brand{font-size:12px}.dot.active{width:22px}h1{font-size:33px}h2{font-size:29px}.sub{font-size:18px}p,li,.note,.alert,.callout,.steps p,.checks p,.takeaways p,.level p{font-size:15.5px}.card,.level,.steps div,.checks div,.takeaways div,.visual{padding:14px;border-radius:16px}}
+</style>
+</head>
+<body>
+<main class="deck">
+  <div class="top"><div class="brand"><i>🎣</i><span>ИБ в здравоохранении · фишинг и социальная инженерия</span></div><div class="counter"><span id="currentNum">1</span> / <span id="totalNum">15</span></div></div>
+  <section class="viewport" aria-live="polite">
+
+      <article class="slide active" data-title="Фишинг и социальная инженерия">
+        <header class="head">
+          <div><p class="kicker">Слайд 01 · титульный</p><h1>Фишинг и социальная инженерия</h1><p class="sub">Как распознать мошенников и защитить данные организации</p></div>
+          <div class="sicon">🎣</div>
+        </header>
+        <div class="content">
+        <div class="hero">
+          <div class="visual">
+            <div class="visual-grid"><span>📧</span><span>🎣</span><span>🔐</span><span>🧑‍⚕️</span><span>📱</span><span>🛡️</span></div>
+            <h3>Главная цель — не дать злоумышленнику получить ваш доступ</h3>
+            <p>Фишинг начинается с письма, звонка, сообщения или ссылки. Инцидент начинается тогда, когда сотрудник поверил, нажал, ввёл пароль или переслал данные.</p>
+          </div>
+          <div class="card">
+            <h3>🎯 Цель занятия</h3>
+            <ul>
+              <li>Научиться распознавать мошеннические письма, звонки и сообщения.</li>
+              <li>Понять, как злоумышленники используют доверие, страх, срочность и авторитет.</li>
+              <li>Запомнить простой алгоритм проверки подозрительной ситуации.</li>
+              <li>Снизить риск компрометации учётных данных и медицинской информации.</li>
+            </ul>
+            <div class="chips"><b>📧 почта</b><b>📱 мессенджеры</b><b>☎️ звонки</b><b class="danger">⚠️ мошенничество</b></div>
+            <div class="owner">[ФИО] · [Организация] · 2026</div>
+          </div>
+        </div></div>
+        <footer class="foot"><span>Фишинг и социальная инженерия</span><span>Слайд 1 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Большинство атак начинается с человека">
+        <header class="head">
+          <div><p class="kicker">Слайд 02 · почему важно</p><h2>Большинство атак начинается с человека</h2><p class="sub">Современные злоумышленники всё чаще атакуют не системы напрямую, а сотрудников, потому что человек может сам открыть дверь внутрь организации.</p></div>
+          <div class="sicon">👤</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card"><h3>🔍 Причины</h3><ul>
+            <li>Легче обмануть человека, чем взломать хорошо защищённую систему.</li>
+            <li>Сотрудник уже имеет законный доступ к информации, МИС, почте и внутренним ресурсам.</li>
+            <li>Многие атаки начинаются с одного письма, звонка или сообщения в мессенджере.</li>
+            <li>Мошенник создаёт ощущение срочности, чтобы сотрудник не успел подумать.</li>
+          </ul></div>
+          <div class="card red"><h3>🚨 Важно</h3>
+            <div class="alert">Одно неверное действие может привести к утечке данных, краже учётной записи или заражению всей сети организации.</div>
+            <p>В медорганизации цена ошибки особенно высока: пострадать могут пациенты, рабочие процессы, медицинские записи, доверие и репутация учреждения.</p>
+          </div>
+        </div></div>
+        <footer class="foot"><span>Фишинг и социальная инженерия</span><span>Слайд 2 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Что такое фишинг">
+        <header class="head">
+          <div><p class="kicker">Слайд 03 · базовое понятие</p><h2>Что такое фишинг</h2><p class="sub">Фишинг — это не просто «плохое письмо». Это попытка заставить пользователя добровольно отдать сведения или выполнить опасное действие.</p></div>
+          <div class="sicon">🎣</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card"><h3>📌 Определение</h3>
+            <div class="note"><b>Фишинг</b> — попытка получить конфиденциальную информацию путём обмана пользователя.</div>
+            <p>Злоумышленник маскируется под известную организацию, руководителя, ИТ-службу, банк, госорган или коллегу.</p>
+          </div>
+          <div class="card red"><h3>🎯 Цель злоумышленников</h3><ul>
+            <li>Логины от почты, МИС, СЭД и внутренних порталов.</li>
+            <li>Пароли и одноразовые коды подтверждения.</li>
+            <li>Данные банковских карт и платёжную информацию.</li>
+            <li>Служебную и медицинскую информацию.</li>
+            <li>Доступ к информационным системам организации.</li>
+          </ul></div>
+        </div>
+        <div class="callout">🧠 Запомните: фишинг работает не через силу, а через доверие, спешку и невнимательность.</div></div>
+        <footer class="foot"><span>Фишинг и социальная инженерия</span><span>Слайд 3 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Основные виды фишинга">
+        <header class="head">
+          <div><p class="kicker">Слайд 04 · каналы атак</p><h2>Основные виды фишинга</h2><p class="sub">Фишинг приходит не только по электронной почте. Мошенники используют все каналы, где сотрудник привык быстро реагировать.</p></div>
+          <div class="sicon">📡</div>
+        </header>
+        <div class="content">
+        <div class="levels">
+          <div class="level"><h3>📧 Электронная почта</h3><p>Поддельные письма от руководства, ИТ-службы, страховых компаний, госорганов или поставщиков.</p></div>
+          <div class="level"><h3>💬 SMS-фишинг</h3><p>Сообщения с вредоносными ссылками, просьбой подтвердить данные или «срочно восстановить доступ».</p></div>
+          <div class="level"><h3>☎️ Голосовой фишинг</h3><p>Телефонные звонки мошенников, которые представляются специалистами, руководителями или проверяющими.</p></div>
+          <div class="level"><h3>📱 Мессенджеры</h3><p>Telegram, WhatsApp и другие каналы связи, где могут использовать поддельные аккаунты и срочные просьбы.</p></div>
+        </div>
+        <div class="callout danger-bg">⚠️ Канал не важен. Важно содержание: если вас торопят, пугают или просят данные — остановитесь и проверьте.</div></div>
+        <footer class="foot"><span>Фишинг и социальная инженерия</span><span>Слайд 4 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Как выглядит фишинговое письмо">
+        <header class="head">
+          <div><p class="kicker">Слайд 05 · признаки письма</p><h2>Как выглядит фишинговое письмо</h2><p class="sub">Фишинговое письмо часто выглядит правдоподобно, но содержит признаки, которые можно заметить за несколько секунд.</p></div>
+          <div class="sicon">📨</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card red"><h3>🚩 Типичные признаки</h3><ul>
+            <li>Неизвестный отправитель или странный домен.</li>
+            <li>Ошибки в тексте, необычный стиль, странные формулировки.</li>
+            <li>Требование срочных действий: «сегодня», «немедленно», «последнее предупреждение».</li>
+            <li>Просьба сообщить пароль, код, логин или перейти по ссылке для «проверки».</li>
+            <li>Подозрительные вложения: архивы, .exe, .scr, документы с макросами.</li>
+            <li>Ссылки на незнакомые сайты или адреса, похожие на настоящие.</li>
+          </ul></div>
+          <div class="card"><h3>🛑 Главное правило</h3>
+            <div class="alert">Если письмо вызывает сомнения — не открывайте вложения и не переходите по ссылкам.</div>
+            <p>Сначала проверьте отправителя, наведите курсор на ссылку, уточните запрос по официальному каналу и сообщите в ИТ/ИБ при подозрении.</p>
+          </div>
+        </div></div>
+        <footer class="foot"><span>Фишинг и социальная инженерия</span><span>Слайд 5 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Пример фишинговой атаки">
+        <header class="head">
+          <div><p class="kicker">Слайд 06 · пример атаки</p><h2>Пример фишинговой атаки</h2><p class="sub">Типовой сценарий занимает минуты: письмо выглядит служебным, сайт похож на настоящий, а пароль сразу попадает к злоумышленнику.</p></div>
+          <div class="sicon">🧩</div>
+        </header>
+        <div class="content">
+        <div class="steps">
+          <div><b>1. Письмо</b><p>Сотрудник получает сообщение: «Ваш пароль истекает сегодня. Для продления перейдите по ссылке».</p></div>
+          <div><b>2. Переход</b><p>Ссылка открывает поддельный сайт, похожий на корпоративную почту или портал.</p></div>
+          <div><b>3. Ввод данных</b><p>Пользователь вводит логин и пароль, думая, что продлевает доступ.</p></div>
+          <div><b>4. Кража</b><p>Учётные данные оказываются у злоумышленников.</p></div>
+          <div><b>5. Последствия</b><p>Мошенник входит в почту, МИС или внутренние ресурсы от имени сотрудника.</p></div>
+        </div>
+        <div class="callout danger-bg">⛔ Достаточно одного ввода пароля на поддельном сайте, чтобы организация получила реальный инцидент.</div></div>
+        <footer class="foot"><span>Фишинг и социальная инженерия</span><span>Слайд 6 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Поддельные сайты">
+        <header class="head">
+          <div><p class="kicker">Слайд 07 · сайты-подделки</p><h2>Поддельные сайты</h2><p class="sub">Фальшивый сайт может копировать дизайн настоящего портала, но адрес, поведение и запросы часто выдают подделку.</p></div>
+          <div class="sicon">🌐</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card red"><h3>🚩 Что должно насторожить</h3><ul>
+            <li>Странный адрес сайта: лишние символы, похожие буквы, непривычная зона.</li>
+            <li>Отсутствие защищённого соединения или предупреждение браузера.</li>
+            <li>Ошибки в оформлении, логотипах, кнопках и текстах.</li>
+            <li>Необычный внешний вид страницы входа.</li>
+            <li>Запрос данных, которые обычно не запрашиваются: пароль, код SMS, PIN, данные карты.</li>
+          </ul></div>
+          <div class="card green"><h3>✅ Что делать</h3>
+            <ul><li>Всегда проверяйте адресную строку браузера.</li><li>Не переходите в служебные системы по ссылкам из писем.</li><li>Лучше набрать адрес вручную или использовать сохранённую закладку.</li><li>При сомнении — остановитесь и уточните в ИТ-службе.</li></ul>
+          </div>
+        </div></div>
+        <footer class="foot"><span>Фишинг и социальная инженерия</span><span>Слайд 7 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Социальная инженерия">
+        <header class="head">
+          <div><p class="kicker">Слайд 08 · психология обмана</p><h2>Социальная инженерия</h2><p class="sub">Социальная инженерия — способ получения информации через психологическое воздействие на человека.</p></div>
+          <div class="sicon">🧠</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card"><h3>📌 Что это такое</h3>
+            <div class="note">Социальная инженерия — это не технический взлом, а управление поведением сотрудника через эмоции, доверие и давление.</div>
+            <p>Цель — заставить сотрудника добровольно предоставить доступ к информации или выполнить действие, выгодное злоумышленнику.</p>
+          </div>
+          <div class="card red"><h3>🎭 Что используют мошенники</h3><ul>
+            <li><b>Доверие:</b> «я из вашей организации», «мы уже работали».</li>
+            <li><b>Страх:</b> «доступ заблокируют», «будет проверка».</li>
+            <li><b>Срочность:</b> «нужно прямо сейчас».</li>
+            <li><b>Авторитет:</b> «это распоряжение руководителя».</li>
+          </ul></div>
+        </div></div>
+        <footer class="foot"><span>Фишинг и социальная инженерия</span><span>Слайд 8 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Распространённые сценарии социальной инженерии">
+        <header class="head">
+          <div><p class="kicker">Слайд 09 · сценарии</p><h2>Распространённые сценарии социальной инженерии</h2><p class="sub">Злоумышленник выбирает роль, которой сотрудник скорее поверит: руководитель, ИТ-служба, представитель госоргана или поставщик.</p></div>
+          <div class="sicon">🎭</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card"><h3>🕵️ Мошенник представляется</h3><ul>
+            <li>Руководителем или главным врачом.</li>
+            <li>Сотрудником ИТ-службы.</li>
+            <li>Представителем Минздрава или другой проверяющей структуры.</li>
+            <li>Сотрудником правоохранительных органов.</li>
+            <li>Поставщиком программного обеспечения.</li>
+          </ul></div>
+          <div class="card red"><h3>🎯 Цель</h3>
+            <p>Получить данные для доступа или заставить выполнить нужное действие: открыть файл, перейти по ссылке, назвать пароль, переслать базу, подтвердить вход, установить программу.</p>
+            <div class="alert">Если просьба необычная, срочная или касается данных — это повод остановиться и проверить.</div>
+          </div>
+        </div></div>
+        <footer class="foot"><span>Фишинг и социальная инженерия</span><span>Слайд 9 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Сценарий «Звонок от технической поддержки»">
+        <header class="head">
+          <div><p class="kicker">Слайд 10 · звонок от техподдержки</p><h2>Сценарий «Звонок от технической поддержки»</h2><p class="sub">Один из самых опасных сценариев — звонок от человека, который уверенно говорит техническими словами и просит пароль «для проверки».</p></div>
+          <div class="sicon">☎️</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card red"><h3>📞 Пример</h3>
+            <div class="alert">«Мы обнаружили проблему с вашей учётной записью. Назовите пароль для проверки».</div>
+            <p>Звонящий может знать ваше имя, подразделение и должность. Это не доказывает, что он действительно из ИТ-службы.</p>
+          </div>
+          <div class="card green"><h3>✅ Правильная реакция</h3><ul>
+            <li>Не сообщать пароль, PIN, код SMS или одноразовый код.</li>
+            <li>Прекратить разговор без объяснения подробностей.</li>
+            <li>Самостоятельно связаться с ИТ-службой организации по известному номеру.</li>
+            <li>Сообщить о подозрительном звонке ответственному лицу.</li>
+          </ul></div>
+        </div>
+        <div class="callout">🔐 Настоящая ИТ-служба не должна спрашивать ваш пароль.</div></div>
+        <footer class="foot"><span>Фишинг и социальная инженерия</span><span>Слайд 10 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Атаки через мессенджеры">
+        <header class="head">
+          <div><p class="kicker">Слайд 11 · мессенджеры</p><h2>Атаки через мессенджеры</h2><p class="sub">Мессенджеры удобны и быстры, поэтому злоумышленники используют их для давления, подмены личности и распространения вредоносных ссылок.</p></div>
+          <div class="sicon">📱</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card red"><h3>⚠️ Что используют злоумышленники</h3><ul>
+            <li>Поддельные аккаунты руководителей и коллег.</li>
+            <li>Ссылки на вредоносные сайты или поддельные формы входа.</li>
+            <li>Заражённые документы, архивы и «служебные файлы».</li>
+            <li>Просьбы срочно перевести данные, открыть файл или подтвердить доступ.</li>
+          </ul></div>
+          <div class="card"><h3>📌 Важно</h3>
+            <div class="note">Любая необычная просьба должна быть перепроверена.</div>
+            <p>Даже если сообщение пришло от знакомого имени, аккаунт мог быть взломан, скопирован или подделан.</p>
+          </div>
+        </div></div>
+        <footer class="foot"><span>Фишинг и социальная инженерия</span><span>Слайд 11 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Новые угрозы: использование искусственного интеллекта">
+        <header class="head">
+          <div><p class="kicker">Слайд 12 · новые угрозы</p><h2>Новые угрозы: использование искусственного интеллекта</h2><p class="sub">Современные инструменты позволяют мошенникам делать обман более убедительным: текст становится грамотнее, документы — правдоподобнее, а голос — похожим на настоящий.</p></div>
+          <div class="sicon">🤖</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card red"><h3>🧬 Современные методы</h3><ul>
+            <li>Поддельные фотографии и изображения документов.</li>
+            <li>Сгенерированные письма без ошибок и с деловым стилем.</li>
+            <li>Имитация голоса руководителя или коллеги.</li>
+            <li>Поддельные видеозвонки и изображения людей.</li>
+          </ul></div>
+          <div class="card green"><h3>✅ Принцип защиты</h3>
+            <div class="note">Всегда подтверждать необычные запросы через официальный канал связи.</div>
+            <p>Если вас просят срочно передать данные, открыть файл, подтвердить вход или назвать код — проверьте запрос по телефону, через корпоративную почту или через руководителя.</p>
+          </div>
+        </div></div>
+        <footer class="foot"><span>Фишинг и социальная инженерия</span><span>Слайд 12 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Алгоритм проверки подозрительной ситуации">
+        <header class="head">
+          <div><p class="kicker">Слайд 13 · алгоритм проверки</p><h2>Алгоритм проверки подозрительной ситуации</h2><p class="sub">Перед выполнением действия задайте себе несколько вопросов. Этот короткий фильтр помогает остановить большинство атак.</p></div>
+          <div class="sicon">🧭</div>
+        </header>
+        <div class="content">
+        <div class="checks">
+          <div><b>1. Кто отправитель?</b><p>Проверьте адрес, номер, домен, профиль и реальность контакта.</p></div>
+          <div><b>2. Ожидал ли я это сообщение?</b><p>Неожиданное вложение или ссылка — всегда повод насторожиться.</p></div>
+          <div><b>3. Требуется ли срочность?</b><p>Давление временем часто используют мошенники.</p></div>
+          <div><b>4. Просят ли данные?</b><p>Пароль, код, логин, медицинская информация — красный флаг.</p></div>
+          <div><b>5. Можно ли проверить иначе?</b><p>Позвоните по известному номеру или обратитесь в ИТ/ИБ.</p></div>
+        </div>
+        <div class="callout danger-bg">🛑 Если есть сомнения — остановитесь и уточните. Не бойтесь показаться осторожным.</div></div>
+        <footer class="foot"><span>Фишинг и социальная инженерия</span><span>Слайд 13 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Что делать при подозрении на фишинг">
+        <header class="head">
+          <div><p class="kicker">Слайд 14 · порядок действий</p><h2>Что делать при подозрении на фишинг</h2><p class="sub">Не пытайтесь самостоятельно исследовать письмо, открывать вложения «для проверки» или переходить по ссылкам. Сначала остановитесь.</p></div>
+          <div class="sicon">🛡️</div>
+        </header>
+        <div class="content">
+        <div class="grid two">
+          <div class="card green"><h3>✅ Порядок действий</h3><ul>
+            <li>Не переходить по ссылкам.</li>
+            <li>Не открывать вложения.</li>
+            <li>Не сообщать учётные данные, пароли, коды и PIN.</li>
+            <li>Сообщить ответственному сотруднику или в ИТ-службу.</li>
+            <li>Удалить письмо только после проверки или по указанию ИТ/ИБ.</li>
+          </ul></div>
+          <div class="card red"><h3>📌 Главное правило</h3>
+            <div class="alert">Лучше сообщить о ложной тревоге, чем пропустить реальную атаку.</div>
+            <p>Раннее сообщение позволяет заблокировать ссылку, предупредить коллег, проверить вложение и остановить распространение атаки.</p>
+          </div>
+        </div></div>
+        <footer class="foot"><span>Фишинг и социальная инженерия</span><span>Слайд 14 / 15</span></footer>
+      </article>
+      <article class="slide" data-title="Что запомнить о фишинге и социальной инженерии">
+        <header class="head">
+          <div><p class="kicker">Слайд 15 · итоги</p><h2>Что запомнить о фишинге и социальной инженерии</h2><p class="sub">Безопасность начинается с паузы: не спешить, проверить источник, не раскрывать данные и вовремя сообщить о подозрении.</p></div>
+          <div class="sicon">✅</div>
+        </header>
+        <div class="content">
+        <div class="takeaways">
+          <div><b>🎣 Фишинг — обман</b><p>Цель — получить логины, пароли, коды и доступ к системам.</p></div>
+          <div><b>🧠 Социальная инженерия — давление</b><p>Используются доверие, страх, срочность и авторитет.</p></div>
+          <div><b>🔍 Проверка обязательна</b><p>Адрес, отправитель, ссылка, вложение и необычная просьба должны быть проверены.</p></div>
+          <div><b>🛡️ Сообщать — правильно</b><p>Лучше ложная тревога, чем утечка данных или заражение сети.</p></div>
+        </div>
+        <div class="callout">➡ Следующая тема: безопасная работа с почтой, файлами и внешними ссылками в ежедневной практике медицинской организации.</div></div>
+        <footer class="foot"><span>Фишинг и социальная инженерия</span><span>Слайд 15 / 15</span></footer>
+      </article>
+  </section>
+  <div class="progress"><div class="bar"><div class="fill" id="progressFill"></div></div></div>
+</main>
+<nav class="nav" aria-label="Навигация по слайдам">
+  <button id="prevBtn" type="button">← Предыдущий</button><div class="dots" id="dots"></div><button id="nextBtn" type="button">Следующий →</button>
+</nav>
+<script>
+(function(){
+const slides=Array.from(document.querySelectorAll('.slide'));
+const prevBtn=document.getElementById('prevBtn'),nextBtn=document.getElementById('nextBtn'),dotsWrap=document.getElementById('dots'),currentNum=document.getElementById('currentNum'),totalNum=document.getElementById('totalNum'),progressFill=document.getElementById('progressFill');
+let current=0,touchStartX=0;totalNum.textContent=slides.length;
+const dots=slides.map((slide,index)=>{const d=document.createElement('button');d.className='dot';d.type='button';d.setAttribute('aria-label','Перейти к слайду '+(index+1));d.addEventListener('click',()=>goTo(index));dotsWrap.appendChild(d);return d;});
+function goTo(index){current=Math.max(0,Math.min(slides.length-1,index));slides.forEach((s,i)=>{s.classList.toggle('active',i===current);if(i===current){const c=s.querySelector('.content');if(c)c.scrollTop=0;}});dots.forEach((d,i)=>d.classList.toggle('active',i===current));prevBtn.disabled=current===0;nextBtn.disabled=current===slides.length-1;currentNum.textContent=current+1;progressFill.style.width=(((current+1)/slides.length)*100).toFixed(2)+'%';document.title=(current+1)+'/'+slides.length+' · '+(slides[current].dataset.title||'Презентация');}
+prevBtn.addEventListener('click',()=>goTo(current-1));nextBtn.addEventListener('click',()=>goTo(current+1));
+document.addEventListener('keydown',e=>{const tag=e.target&&e.target.tagName?e.target.tagName.toLowerCase():'';if(tag==='input'||tag==='textarea')return;if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();goTo(current+1);}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();goTo(current-1);}if(e.key==='Home')goTo(0);if(e.key==='End')goTo(slides.length-1);});
+document.addEventListener('touchstart',e=>{touchStartX=e.changedTouches[0].screenX;},{passive:true});
+document.addEventListener('touchend',e=>{const delta=e.changedTouches[0].screenX-touchStartX;if(Math.abs(delta)>55)goTo(current+(delta<0?1:-1));},{passive:true});
+goTo(0);
+}());
+</script>
+</body>
+</html>

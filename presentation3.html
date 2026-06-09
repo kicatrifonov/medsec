@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Угрозы информационной безопасности в медицинских организациях</title>
+  <style>
+    :root {
+      --primary: #1B3B6F;
+      --primary-dark: #102847;
+      --accent: #F97316;
+      --accent-soft: #FFF1E8;
+      --danger: #D92D20;
+      --danger-soft: #FFF1F1;
+      --warning: #FFB020;
+      --ink: #18263F;
+      --muted: #5F6F86;
+      --line: #DBE4F2;
+      --bg: #F7FAFE;
+      --white: #FFFFFF;
+      --green: #16A34A;
+      --green-soft: #ECFDF3;
+      --shadow: 0 24px 70px rgba(16, 40, 71, 0.18);
+      --card-shadow: 0 14px 34px rgba(16, 40, 71, 0.10);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; height: 100%; }
+    body {
+      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 12%, rgba(249, 115, 22, 0.10), transparent 28%),
+        radial-gradient(circle at 90% 82%, rgba(217, 45, 32, 0.09), transparent 28%),
+        linear-gradient(135deg, #FFFFFF 0%, var(--bg) 100%);
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(27, 59, 111, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(27, 59, 111, 0.04) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.45), rgba(0,0,0,.08));
+      z-index: 0;
+    }
+
+    .deck-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: clamp(10px, 2vh, 22px) 16px 92px;
+    }
+    .topbar {
+      width: min(1280px, 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin: 0 auto 10px;
+      flex: 0 0 auto;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+      color: var(--primary-dark);
+      font-size: 13px;
+    }
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(135deg, var(--danger), var(--accent));
+      box-shadow: 0 10px 24px rgba(217, 45, 32, 0.25);
+      font-size: 20px;
+    }
+    .slide-counter {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 800;
+      background: rgba(255,255,255,.76);
+      border: 1px solid rgba(219,228,242,.96);
+      padding: 10px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(14px);
+    }
+
+    .viewport {
+      width: min(1280px, calc(100vw - 32px));
+      height: min(calc((100vw - 32px) * 9 / 16), calc(100svh - 154px), 720px);
+      aspect-ratio: 16 / 9;
+      min-height: 0;
+      position: relative;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background: var(--white);
+      border: 1px solid rgba(219,228,242,.92);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: clamp(7px, .9vw, 13px);
+      padding: clamp(18px, 2.05vw, 32px) clamp(22px, 3vw, 44px) clamp(14px, 1.65vw, 24px);
+      opacity: 0;
+      transform: translateX(42px) scale(.988);
+      pointer-events: none;
+      transition: opacity .3s ease, transform .3s ease;
+      background:
+        radial-gradient(circle at 84% 18%, rgba(249, 115, 22, 0.11), transparent 25%),
+        radial-gradient(circle at 14% 84%, rgba(27, 59, 111, 0.055), transparent 30%),
+        linear-gradient(180deg, #FFFFFF 0%, #FAFCFF 100%);
+      overflow: hidden;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    .slide-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: start;
+    }
+    .kicker {
+      margin: 0 0 5px;
+      color: var(--accent);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .105em;
+      font-size: clamp(10px, .86vw, 12px);
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2 {
+      color: var(--primary);
+      line-height: 1.03;
+      letter-spacing: -0.04em;
+    }
+    h1 { font-size: clamp(34px, 4vw, 58px); }
+    h2 { font-size: clamp(26px, 2.9vw, 40px); }
+    .subtitle {
+      margin-top: 7px;
+      max-width: 980px;
+      color: #3A4962;
+      font-size: clamp(13px, 1.16vw, 17px);
+      line-height: 1.24;
+      font-weight: 650;
+    }
+    .slide-icon {
+      min-width: 58px;
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--danger), var(--accent));
+      box-shadow: 0 16px 32px rgba(217, 45, 32, 0.22);
+      position: relative;
+    }
+    .slide-icon::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border: 2px solid rgba(249,115,22,.16);
+      border-radius: 23px;
+    }
+
+    .content {
+      min-height: 0;
+      display: grid;
+      align-content: start;
+      gap: clamp(8px, .95vw, 14px);
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(27,59,111,.35) transparent;
+      padding-right: 2px;
+    }
+    .content::-webkit-scrollbar { width: 8px; }
+    .content::-webkit-scrollbar-thumb { background: rgba(27,59,111,.25); border-radius: 999px; }
+    .content::-webkit-scrollbar-track { background: transparent; }
+
+    .grid-2, .grid-3, .grid-4, .hero-layout, .compare, .timeline, .doc-grid, .takeaways, .split-3070 {
+      display: grid;
+      gap: clamp(8px, 1.05vw, 14px);
+    }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .hero-layout { grid-template-columns: 1.03fr .97fr; }
+    .compare { grid-template-columns: 1.08fr .92fr; }
+    .split-3070 { grid-template-columns: .9fr 1.1fr; }
+    .timeline { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .doc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .takeaways { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .card, .visual, .callout, .table-card, .note-card, .takeaway, .step, .badge-card {
+      min-width: 0;
+      border-radius: 18px;
+      background: rgba(255,255,255,.92);
+      border: 1px solid var(--line);
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .card, .table-card, .note-card, .badge-card, .takeaway, .step { padding: clamp(11px, 1.35vw, 18px); }
+    .card::before, .table-card::before, .note-card::before, .badge-card::before, .takeaway::before, .step::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+    }
+    .card.orange::before, .table-card.orange::before, .note-card.orange::before, .badge-card.orange::before { background: linear-gradient(90deg, var(--accent), var(--warning)); }
+    .card.red::before, .table-card.red::before, .note-card.red::before, .badge-card.red::before { background: linear-gradient(90deg, var(--danger), var(--accent)); }
+    .card.green::before, .table-card.green::before, .note-card.green::before, .badge-card.green::before { background: linear-gradient(90deg, var(--green), #4ADE80); }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      color: var(--primary-dark);
+      font-weight: 900;
+      font-size: clamp(13px, 1.08vw, 16px);
+    }
+    .emoji { font-size: 20px; }
+    .body-text, ul.clean li, .muted-list li, .step p, .table-text, .callout p, .rule-text, .small-text {
+      font-size: clamp(11.5px, 1vw, 14.5px);
+      line-height: 1.24;
+      color: #324154;
+      font-weight: 620;
+    }
+    .body-text strong, .table-text strong, .small-text strong { color: var(--primary-dark); }
+
+    ul.clean, ul.icon-list, .muted-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 5px;
+    }
+    ul.clean li {
+      position: relative;
+      padding-left: 19px;
+    }
+    ul.clean li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: .52em;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(249,115,22,.11);
+    }
+    ul.clean.blue li::before {
+      background: var(--primary);
+      box-shadow: 0 0 0 4px rgba(27,59,111,.11);
+    }
+    ul.clean.red li::before {
+      background: var(--danger);
+      box-shadow: 0 0 0 4px rgba(217,45,32,.11);
+    }
+
+    .tag-row, .title-meta, .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .tag, .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      border: 1px solid #FFD9B5;
+      background: var(--accent-soft);
+      color: #8A4300;
+    }
+    .tag.blue, .chip.blue { background: #EEF4FF; border-color: #D6E6FA; color: var(--primary-dark); }
+    .tag.red, .chip.red { background: var(--danger-soft); border-color: #FFD2D2; color: #A61B14; }
+    .tag.green, .chip.green { background: var(--green-soft); border-color: #C5F2D2; color: #106C36; }
+
+    .owner-line {
+      margin-top: 14px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #324154;
+      background: rgba(255,255,255,.78);
+      border: 1px solid var(--line);
+      padding: 9px 12px;
+      border-radius: 14px;
+      box-shadow: 0 10px 24px rgba(16,40,71,.08);
+    }
+
+    .visual {
+      padding: clamp(14px, 1.5vw, 20px);
+      min-height: 0;
+      color: #fff;
+      background:
+        radial-gradient(circle at 68% 22%, rgba(255,255,255,.16) 0 18%, transparent 19%),
+        linear-gradient(135deg, var(--danger) 0%, var(--accent) 100%);
+      box-shadow: 0 22px 44px rgba(217,45,32,.18);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .visual-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .visual-box {
+      min-height: clamp(48px, 7.2vh, 68px);
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: clamp(24px, 2.5vw, 32px);
+      background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.28);
+      backdrop-filter: blur(6px);
+    }
+    .visual-title {
+      font-size: clamp(18px, 1.9vw, 24px);
+      line-height: 1.12;
+      font-weight: 900;
+      letter-spacing: -.03em;
+    }
+    .visual-note {
+      font-size: clamp(11.5px, 1.05vw, 14px);
+      line-height: 1.22;
+      opacity: .96;
+      font-weight: 650;
+    }
+
+    .stat-band {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .stat-box {
+      border-radius: 14px;
+      padding: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 20px rgba(16,40,71,.07);
+    }
+    .stat-box strong {
+      display: block;
+      color: var(--danger);
+      font-size: 18px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .stat-box span {
+      display: block;
+      color: #475569;
+      font-size: 11.5px;
+      line-height: 1.2;
+      font-weight: 650;
+    }
+
+    .triple {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .triple-card {
+      border-radius: 16px;
+      padding: 12px 10px;
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 20px rgba(16,40,71,.06);
+      text-align: center;
+    }
+    .triple-card .big-emoji { font-size: 24px; display: block; margin-bottom: 6px; }
+    .triple-card strong { display: block; font-size: 12.8px; color: var(--primary-dark); margin-bottom: 3px; }
+    .triple-card span { display: block; font-size: 10.8px; line-height: 1.18; color: #475569; font-weight: 620; }
+
+    .table-card table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.4px;
+    }
+    .table-card th, .table-card td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid #E7EEF8;
+      vertical-align: top;
+    }
+    .table-card th {
+      color: var(--primary-dark);
+      font-size: 12px;
+      background: #F8FBFF;
+    }
+    .table-card td strong { color: var(--primary-dark); }
+
+    .alert-rule {
+      border-radius: 16px;
+      padding: 10px 12px;
+      background: linear-gradient(135deg, #FFF6ED, #FFFFFF);
+      border: 1px solid #FFD9B5;
+      color: #8A4300;
+    }
+    .alert-rule strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: #8A4300;
+    }
+    .rule-text { color: #8A4300; font-weight: 700; }
+
+    .callout {
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+    }
+    .callout.warn { background: linear-gradient(135deg, var(--danger), var(--accent)); }
+    .callout .icon {
+      min-width: 40px;
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,.16);
+      font-size: 21px;
+    }
+    .callout strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.16;
+    }
+    .callout p {
+      margin-top: 2px;
+      color: rgba(255,255,255,.92);
+      font-size: 11.5px;
+      line-height: 1.22;
+    }
+
+    .steps-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      counter-reset: chain;
+    }
+    .step {
+      min-height: 0;
+      padding-top: 36px;
+    }
+    .step::before {
+      content: counter(chain);
+      counter-increment: chain;
+      position: absolute;
+      top: 9px;
+      left: 11px;
+      width: 29px;
+      height: 29px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--danger), var(--accent));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .step h3 {
+      font-size: 13.5px;
+      line-height: 1.15;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .doc-card {
+      min-height: 0;
+      padding: 11px;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 24px rgba(16,40,71,.08);
+    }
+    .doc-card .doc-icon { font-size: 21px; margin-bottom: 4px; }
+    .doc-card strong { display: block; font-size: 12.5px; color: var(--primary-dark); margin-bottom: 4px; line-height: 1.15; }
+    .doc-card span { display: block; font-size: 10.7px; line-height: 1.18; color: #475569; font-weight: 620; }
+
+    .takeaway {
+      min-height: 0;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .takeaway .big { font-size: 24px; line-height: 1; }
+    .takeaway strong { font-size: 12.8px; line-height: 1.12; color: var(--primary-dark); }
+    .takeaway p { font-size: 10.8px; line-height: 1.18; color: #475569; font-weight: 620; }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(219,228,242,.82);
+      color: var(--muted);
+      font-size: 10.2px;
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .progress {
+      width: min(1280px, 100%);
+      margin-top: 8px;
+      display: grid;
+      gap: 8px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(16,40,71,.10);
+      overflow: hidden;
+      border: 1px solid rgba(219,228,242,.82);
+    }
+    .progress-fill {
+      width: 10%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--danger), var(--accent));
+      transition: width .25s ease;
+    }
+
+    .nav {
+      position: fixed;
+      z-index: 5;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      width: min(900px, calc(100% - 28px));
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.84);
+      border: 1px solid rgba(219,228,242,.95);
+      box-shadow: 0 18px 50px rgba(16,40,71,.18);
+      backdrop-filter: blur(16px);
+    }
+    .nav button {
+      border: 0;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      color: #fff;
+      background: linear-gradient(135deg, var(--danger), var(--accent));
+      box-shadow: 0 10px 24px rgba(217,45,32,.18);
+      transition: transform .15s ease, opacity .15s ease, filter .15s ease;
+    }
+    .nav button:hover { transform: translateY(-1px); filter: brightness(.97); }
+    .nav button:disabled { opacity: .42; cursor: not-allowed; transform: none; }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border: 0;
+      border-radius: 999px;
+      padding: 0;
+      background: rgba(16,40,71,.22);
+      cursor: pointer;
+      transition: width .2s ease, background .2s ease;
+    }
+    .dot.active { width: 26px; background: var(--accent); }
+
+    .mobile-only { display: none; }
+
+    @media (max-width: 980px) {
+      .deck-shell { padding: 14px 12px 118px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .viewport {
+        width: min(100%, calc(100vw - 24px));
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        box-shadow: none;
+        border: 0;
+        background: transparent;
+      }
+      .slide {
+        display: none;
+        position: relative;
+        min-height: auto;
+        overflow: visible;
+        gap: 14px;
+        padding: 24px 16px 20px;
+        border-radius: 24px;
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+      }
+      .slide.active { display: grid; }
+      .slide-header { grid-template-columns: 1fr; }
+      .content { overflow: visible; padding-right: 0; }
+      .grid-2, .grid-3, .grid-4, .hero-layout, .compare, .timeline, .doc-grid, .takeaways, .split-3070, .triple, .steps-5, .stat-band { grid-template-columns: 1fr; }
+      .visual-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav { grid-template-columns: 1fr 1fr; border-radius: 28px; width: calc(100% - 20px); bottom: 10px; padding: 9px; }
+      .dots { grid-column: 1 / -1; order: -1; }
+      .nav button { width: 100%; }
+      .slide-footer { flex-direction: column; align-items: flex-start; }
+      h1 { font-size: 32px; }
+      h2 { font-size: 28px; }
+      .subtitle { font-size: 17px; }
+      .slide-icon { width: 54px; height: 54px; min-width: 54px; font-size: 26px; }
+    }
+
+    @media (max-width: 560px) {
+      .brand { font-size: 12px; }
+      .owner-line { font-size: 13px; }
+      .dot.active { width: 22px; }
+      .card, .table-card, .note-card, .badge-card, .takeaway, .step, .doc-card { padding: 14px; border-radius: 16px; }
+      .callout { align-items: flex-start; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .topbar, .progress, .nav { display: none !important; }
+      .deck-shell { padding: 0; display: block; }
+      .viewport { width: 100%; height: auto; aspect-ratio: auto; box-shadow: none; border: 0; overflow: visible; }
+      .slide {
+        position: relative;
+        opacity: 1 !important;
+        transform: none !important;
+        pointer-events: auto;
+        page-break-after: always;
+        min-height: 100vh;
+        display: grid !important;
+        border: 0;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck-shell">
+    <div class="topbar" aria-label="Информация о презентации">
+      <div class="brand"><span class="brand-badge">☣</span><span>ИБ в здравоохранении · угрозы и инциденты</span></div>
+      <div class="slide-counter"><span id="currentNum">1</span> / <span id="totalNum">15</span></div>
+    </div>
+
+    <section class="viewport" aria-live="polite">
+      <article class="slide active" data-title="Титульный">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 01 · титульный</p>
+            <h1>Угрозы информационной безопасности в медицинских организациях</h1>
+            <p class="subtitle">Как распознать угрозу и предотвратить инцидент</p>
+            <div class="title-meta">
+              <span class="tag">☠️ вирусы</span>
+              <span class="tag red">🎣 фишинг</span>
+              <span class="tag blue">🏥 защита медорганизации</span>
+              <span class="tag">🚨 предупреждение</span>
+            </div>
+            <div class="owner-line"><span>[ФИО]</span><span>·</span><span>[Организация]</span><span>·</span><span>2026</span></div>
+          </div>
+          <div class="slide-icon">🚨</div>
+        </header>
+        <div class="content hero-layout">
+          <div class="visual">
+            <div class="visual-grid">
+              <div class="visual-box">💻</div>
+              <div class="visual-box">⛑️</div>
+              <div class="visual-box">☠️</div>
+              <div class="visual-box">📧</div>
+              <div class="visual-box">🦠</div>
+              <div class="visual-box">🔒</div>
+            </div>
+            <div>
+              <div class="visual-title">Киберугроза для больницы — это не абстракция, а риск остановки помощи пациентам</div>
+              <p class="visual-note">В фокусе — реальные сценарии: фишинговые письма, вредоносное ПО, ошибки сотрудников, вымогательство и признаки инцидента, которые нужно уметь замечать сразу.</p>
+            </div>
+          </div>
+          <div class="card red">
+            <div class="card-title"><span class="emoji">🗣️</span> Заметка спикера</div>
+            <p class="body-text">«Сегодня говорим о том, кто и как хочет навредить нашей больнице и что мы можем с этим сделать». Важно не только знать термины, но и понимать, как выглядит опасность в повседневной работе врача, медсестры, регистратора и администратора.</p>
+            <div class="stat-band">
+              <div class="stat-box"><strong>15+</strong><span>практических признаков угроз и инцидентов разберём по ходу презентации</span></div>
+              <div class="stat-box"><strong>1 цель</strong><span>снизить вероятность ошибки сотрудника и предотвратить остановку работы</span></div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Угрозы ИБ в медорганизациях</span><span>Слайд 1 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Почему медорганизации атакуют">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 02 · мотивация злоумышленников</p>
+            <h2>Медицина — «лакомый кусок» для киберпреступников</h2>
+            <p class="subtitle">Медицинская организация хранит ценные данные и не может позволить себе долгий простой, поэтому злоумышленники видят в ней удобную цель для вымогательства и кражи информации.</p>
+          </div>
+          <div class="slide-icon">🎯</div>
+        </header>
+        <div class="content compare">
+          <div class="card">
+            <div class="card-title"><span class="emoji">🔍</span> Почему атакуют</div>
+            <ul class="clean">
+              <li><strong>🗄 Огромный объём персональных данных:</strong> десятки тысяч пациентов, истории болезни, результаты анализов, записи приёмов.</li>
+              <li><strong>🤫 Медицинская тайна:</strong> чувствительные данные имеют высокую ценность и могут стоить на чёрном рынке до <strong>$500 за запись</strong>.</li>
+              <li><strong>💳 Финансовая информация:</strong> полисы, СНИЛС, платежные реквизиты, данные банковских карт при платных услугах.</li>
+              <li><strong>🚨 Критичность непрерывной работы:</strong> больницы не могут остановиться, а значит выше давление на руководство при шантаже.</li>
+              <li><strong>💰 Возможность вымогательства:</strong> блокировка МИС и серверов до получения выкупа в криптовалюте.</li>
+            </ul>
+          </div>
+          <div class="card red">
+            <div class="card-title"><span class="emoji">⛔</span> Последствия атаки</div>
+            <ul class="clean red">
+              <li><strong>Остановка работы:</strong> регистратура не работает, приёмы и операции откладываются.</li>
+              <li><strong>Утечка данных пациентов:</strong> репутационный скандал, иски, проверки и штрафы.</li>
+              <li><strong>Финансовые потери:</strong> выкуп, восстановление, простой, услуги подрядчиков, штрафы до 500 тыс. руб.</li>
+              <li><strong>Ущерб репутации:</strong> пациенты теряют доверие, организация ассоциируется с небезопасностью.</li>
+            </ul>
+            <div class="alert-rule" style="margin-top:8px;">
+              <strong>Факт для акцента</strong>
+              <div class="rule-text">По статистике, средний ущерб от атаки на больницу оценивается примерно в <strong>$1,5 млн</strong>, если учитывать простой, восстановление, услуги экспертов и косвенные потери.</div>
+            </div>
+          </div>
+          <div class="callout warn" style="grid-column: 1 / -1;">
+            <div class="icon">🏥</div>
+            <div><strong>Вывод для аудитории</strong><p>Медицинская организация привлекательна не только из-за данных, но и из-за того, что время в здравоохранении критично: чем важнее непрерывность работы, тем сильнее давление на жертву.</p></div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Ценность данных · непрерывность работы · вымогательство</span><span>Слайд 2 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Определение угрозы ИБ">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 03 · базовое понятие</p>
+            <h2>Угроза ИБ — определение</h2>
+            <p class="subtitle">Угроза ещё не означает, что инцидент уже произошёл. Но условия для него есть, а значит необходимо вовремя увидеть риск и не дать ему реализоваться.</p>
+          </div>
+          <div class="slide-icon">🔎</div>
+        </header>
+        <div class="content grid-2">
+          <div class="card red">
+            <div class="card-title"><span class="emoji">🧾</span> Определение</div>
+            <p class="body-text">Угроза информационной безопасности — это <strong>совокупность условий и факторов</strong>, создающих опасность нарушения:</p>
+            <div class="triple" style="margin-top:8px;">
+              <div class="triple-card"><span class="big-emoji">🔒</span><strong>Конфиденциальности</strong><span>данные увидят не те, кому они предназначены</span></div>
+              <div class="triple-card"><span class="big-emoji">✅</span><strong>Целостности</strong><span>данные изменят, исказят или повредят</span></div>
+              <div class="triple-card"><span class="big-emoji">⏱</span><strong>Доступности</strong><span>система или данные станут недоступны</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="emoji">💡</span> Простой пример</div>
+            <p class="body-text"><strong>Фишинговое письмо</strong> — это условие для реализации угрозы. <strong>Открытие вложения</strong> — уже действие, которое запускает вредоносный код и переводит угрозу в инцидент.</p>
+            <div class="tag-row">
+              <span class="tag blue">угроза = риск</span>
+              <span class="tag red">инцидент = реализация</span>
+              <span class="tag">профилактика важнее восстановления</span>
+            </div>
+            <div class="callout" style="margin-top:8px;">
+              <div class="icon">🛡️</div>
+              <div><strong>Заметка спикера</strong><p>«Угроза ещё не случилась, но риск уже есть. Наша задача — не допустить реализации и разорвать цепочку как можно раньше».</p></div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Конфиденциальность · целостность · доступность</span><span>Слайд 3 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Классификация угроз">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 04 · классификация</p>
+            <h2>Внешние и внутренние угрозы</h2>
+            <p class="subtitle">Угроза может прийти как извне — от хакеров, вредоносного ПО и сетевых атак, так и изнутри — через ошибки, нарушение регламентов и злоупотребление полномочиями.</p>
+          </div>
+          <div class="slide-icon">↔️</div>
+        </header>
+        <div class="content grid-2">
+          <div class="table-card red">
+            <div class="card-title"><span class="emoji">🌐</span> Внешние угрозы</div>
+            <table>
+              <tr><th>Источник</th><th>Как проявляется</th></tr>
+              <tr><td><strong>Действия хакеров</strong></td><td>Попытки взлома, подбор паролей, доступ к внутренним системам.</td></tr>
+              <tr><td><strong>Вредоносное ПО</strong></td><td>Вирусы, трояны, шифровальщики, заражение через файлы и сайты.</td></tr>
+              <tr><td><strong>Сетевые атаки</strong></td><td>DDoS, перехват трафика, эксплуатация уязвимостей и удалённый доступ.</td></tr>
+              <tr><td><strong>Фишинг</strong></td><td>Поддельные письма, сайты и сообщения для кражи доступа.</td></tr>
+            </table>
+          </div>
+          <div class="table-card orange">
+            <div class="card-title"><span class="emoji">🏥</span> Внутренние угрозы</div>
+            <table>
+              <tr><th>Источник</th><th>Как проявляется</th></tr>
+              <tr><td><strong>Ошибки сотрудников</strong></td><td>Невнимательность, открытие вложений, отправка данных не тому адресату.</td></tr>
+              <tr><td><strong>Нарушение регламентов</strong></td><td>Пароль на стикере, личные флешки, работа в незащищённой сети.</td></tr>
+              <tr><td><strong>Злоупотребление полномочиями</strong></td><td>Просмотр чужих медкарт без служебной необходимости.</td></tr>
+              <tr><td><strong>Случайное раскрытие</strong></td><td>Публикация документов, пересылка баз, фото экрана в мессенджере.</td></tr>
+            </table>
+          </div>
+          <div class="callout warn" style="grid-column:1 / -1;">
+            <div class="icon">📌</div>
+            <div><strong>Важно подчеркнуть</strong><p>Около <strong>80% реализованных угроз</strong> связаны с внутренними действиями сотрудников, однако часто исходным стимулом выступает внешний фактор: фишинг, социальная инженерия, заражённое письмо или скачанная программа.</p></div>
+          </div>
+          <div class="note-card" style="grid-column:1 / -1;">
+            <div class="card-title"><span class="emoji">🗣️</span> Заметка спикера</div>
+            <p class="body-text">«Не думайте, что хакеры страшнее собственного регистратора, который переслал базу в WhatsApp. Внутренний риск зачастую ближе и реализуется быстрее».</p>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Хакеры снаружи · ошибки внутри</span><span>Слайд 4 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Внешние угрозы подробно">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 05 · внешняя среда</p>
+            <h2>Внешние угрозы: кто и как атакует извне</h2>
+            <p class="subtitle">Злоумышленник редко «ломает стены» больницы. Чаще он приходит по почте, через уязвимое ПО, украденный пароль или вредоносный файл.</p>
+          </div>
+          <div class="slide-icon">🦹</div>
+        </header>
+        <div class="content split-3070">
+          <div class="visual">
+            <div class="visual-grid">
+              <div class="visual-box">🦠</div>
+              <div class="visual-box">💸</div>
+              <div class="visual-box">🔑</div>
+              <div class="visual-box">🕳</div>
+              <div class="visual-box">🌊</div>
+              <div class="visual-box">🎣</div>
+            </div>
+            <div>
+              <div class="visual-title">Цель злоумышленников — получить доступ к данным или нарушить работу организации</div>
+              <p class="visual-note"><strong><em>Желательно и то, и другое</em></strong>: украсть чувствительную информацию, затем заблокировать инфраструктуру и потребовать выкуп.</p>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="doc-card"><div class="doc-icon">🦠</div><strong>Компьютерные вирусы</strong><span>Заражают файлы, распространяются через документы, архивы, загрузки и съёмные носители.</span></div>
+            <div class="doc-card"><div class="doc-icon">💸</div><strong>Программы-вымогатели</strong><span>Шифруют серверы и рабочие станции, после чего требуют деньги за восстановление доступа.</span></div>
+            <div class="doc-card"><div class="doc-icon">🔑</div><strong>Подбор паролей</strong><span>Брутфорс, словарные атаки, повторное использование слабых или утёкших паролей.</span></div>
+            <div class="doc-card"><div class="doc-icon">🕳</div><strong>Эксплуатация уязвимостей</strong><span>Использование не обновлённого ПО, старых серверов, уязвимых сервисов и VPN.</span></div>
+            <div class="doc-card"><div class="doc-icon">🌊</div><strong>DDoS-атаки</strong><span>Перегрузка порталов и серверов так, чтобы пользователи не могли работать с системой.</span></div>
+            <div class="doc-card"><div class="doc-icon">🎣</div><strong>Компрометация учётных записей</strong><span>Кража логина и пароля через фишинг, поддельные формы входа и вредоносные скрипты.</span></div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Вирусы · шифровальщики · пароли · уязвимости</span><span>Слайд 5 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Внутренние угрозы подробно">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 06 · человеческий фактор</p>
+            <h2>Внутренние угрозы — опаснее, чем кажется</h2>
+            <p class="subtitle">Большинство инцидентов связано не со злым умыслом, а с обычной невнимательностью: сотрудники спешат, доверяют, нарушают процедуры и не замечают признаков опасности.</p>
+          </div>
+          <div class="slide-icon">⚠️</div>
+        </header>
+        <div class="content compare">
+          <div class="card orange">
+            <div class="card-title"><span class="emoji">👥</span> Примеры внутренних угроз</div>
+            <ul class="clean">
+              <li><strong>🤝 Передал пароль коллеге:</strong> «ты же свой, зайди под моим логином» — ответственность останется у владельца учётной записи.</li>
+              <li><strong>📧 Отправил данные не тому адресату:</strong> анализы пациента Б попали пациенту А, что уже является инцидентом.</li>
+              <li><strong>💾 Использовал личную флешку:</strong> носитель занёс вирус с домашнего компьютера в защищённую сеть.</li>
+              <li><strong>📁 Хранение документов вне установленных мест:</strong> список паролей в Excel-файле «Пароли.xlsx» на рабочем столе.</li>
+              <li><strong>📜 Нарушение инструкций:</strong> не заблокировал компьютер и отошёл от рабочего места.</li>
+            </ul>
+          </div>
+          <div class="card red">
+            <div class="card-title"><span class="emoji">📊</span> Что важно донести</div>
+            <p class="body-text">По данным ФСТЭК, <strong>более 80% инцидентов</strong> в медицинских организациях связаны с действиями сотрудников: ошибками, нарушением процедур, низкой цифровой гигиеной или отсутствием бдительности.</p>
+            <div class="alert-rule" style="margin-top:8px;">
+              <strong>Главная мысль</strong>
+              <div class="rule-text">Нарушение может быть совершено не по злому умыслу, а по невнимательности. Но для пациента, организации и закона последствия будут одинаково серьёзными.</div>
+            </div>
+            <div class="callout warn" style="margin-top:8px;">
+              <div class="icon">🧑‍⚕️</div>
+              <div><strong>Заметка спикера</strong><p>«Не по злому умыслу, а по невнимательности. Но последствия те же — утечка, простой, потеря данных и проверка регулятора».</p></div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Человеческий фактор · регламенты · дисциплина</span><span>Слайд 6 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Вредоносное ПО">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 07 · вредоносный код</p>
+            <h2>Вредоносное ПО — цифровой паразит</h2>
+            <p class="subtitle">ВПО создаётся специально для нанесения ущерба: оно ворует данные, блокирует доступ, устанавливает скрытый контроль или уничтожает информацию.</p>
+          </div>
+          <div class="slide-icon">🦠</div>
+        </header>
+        <div class="content grid-2">
+          <div class="card red">
+            <div class="card-title"><span class="emoji">🧬</span> Что такое ВПО</div>
+            <p class="body-text">Вредоносная программа — это код, созданный для:</p>
+            <ul class="clean red" style="margin-top:8px;">
+              <li>кражи логинов, паролей и персональных данных;</li>
+              <li>блокировки доступа к файлам и системам;</li>
+              <li>скрытого управления устройством и удалённого доступа;</li>
+              <li>уничтожения, изменения или повреждения информации.</li>
+            </ul>
+            <div class="callout" style="margin-top:8px;">
+              <div class="icon">🔬</div>
+              <div><strong>Заметка спикера</strong><p>«Антивирус — не панацея, если сам сотрудник запустил троян. Техника помогает, но последнее решение всегда принимает человек».</p></div>
+            </div>
+          </div>
+          <div class="table-card orange">
+            <div class="card-title"><span class="emoji">📋</span> Основные виды ВПО</div>
+            <table>
+              <tr><th>Вид</th><th>Что делает</th></tr>
+              <tr><td><strong>Вирусы</strong></td><td>Заражают файлы, размножаются, нарушают работу программ и системы.</td></tr>
+              <tr><td><strong>Трояны</strong></td><td>Маскируются под полезные программы, открывают злоумышленнику доступ и крадут данные.</td></tr>
+              <tr><td><strong>Шпионское ПО</strong></td><td>Следит за действиями пользователя, перехватывает ввод, отправляет логины и сведения на внешний сервер.</td></tr>
+              <tr><td><strong>Вымогатели</strong></td><td>Шифруют файлы и требуют выкуп за ключ расшифровки.</td></tr>
+            </table>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Вирусы · трояны · spyware · ransomware</span><span>Слайд 7 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Шифровальщики">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 08 · самый тяжёлый сценарий</p>
+            <h2>Шифровальщики — самый страшный сценарий для больницы</h2>
+            <p class="subtitle">Ransomware опасен тем, что быстро переводит локальную ошибку сотрудника в системную катастрофу: от одного открытия файла до паралича отделений проходят минуты или часы.</p>
+          </div>
+          <div class="slide-icon">🔐</div>
+        </header>
+        <div class="content grid-2">
+          <div class="card red">
+            <div class="card-title"><span class="emoji">⚙️</span> Как работает шифровальщик</div>
+            <ul class="clean red">
+              <li><strong>1. Проникновение:</strong> письмо, уязвимость, скомпрометированный аккаунт или флешка.</li>
+              <li><strong>2. Шифрование:</strong> базы МИС, ЭМК, результаты анализов, сетевые папки и резервные копии, если они доступны.</li>
+              <li><strong>3. Блокировка доступа:</strong> пользователи видят уведомление о выкупе и теряют доступ к рабочим данным.</li>
+              <li><strong>4. Требование выкупа:</strong> чаще в биткоинах — от $10 000 до миллионов.</li>
+            </ul>
+            <div class="alert-rule" style="margin-top:8px;">
+              <strong>Реальный риск</strong>
+              <div class="rule-text">Атака на сеть больниц в 2024 году: требование выкупа <strong>$500 000</strong>, в противном случае — остановка операций и длительное восстановление.</div>
+            </div>
+          </div>
+          <div class="card orange">
+            <div class="card-title"><span class="emoji">🏥</span> Последствия для медорганизации</div>
+            <ul class="clean">
+              <li><strong>❌ Остановка регистратуры, кабинетов, стационара</strong> и нарушение маршрутизации пациентов.</li>
+              <li><strong>🏥 Потеря доступа к жизненно важным данным:</strong> аллергии, назначения, резус-фактор, история болезни.</li>
+              <li><strong>⏳ Длительное восстановление:</strong> дни и недели восстановления серверов, рабочих мест и резервов.</li>
+              <li><strong>💰 Выкуп или потеря данных:</strong> платить нельзя — обещания злоумышленников не гарантируют возврат информации.</li>
+            </ul>
+            <div class="callout warn" style="margin-top:8px;">
+              <div class="icon">🚫</div>
+              <div><strong>Заметка спикера</strong><p>«Платить выкуп нельзя — не вернут. Надо не допустить шифрования: обновления, резервные копии, сегментация и внимательность сотрудников важнее всего».</p></div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Ransomware · блокировка работы · резервное копирование</span><span>Слайд 8 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Фишинг">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 09 · главная угроза пользователю</p>
+            <h2>Фишинг: вас обманывают, чтобы украсть доступ</h2>
+            <p class="subtitle">Фишинг — это попытка под видом официального запроса получить доступ к учётным данным, финансовой информации или служебным ресурсам через доверие пользователя.</p>
+          </div>
+          <div class="slide-icon">🎣</div>
+        </header>
+        <div class="content compare">
+          <div class="card red">
+            <div class="card-title"><span class="emoji">📧</span> Что пытаются украсть</div>
+            <p class="body-text">Под видом служебного сообщения злоумышленник запрашивает:</p>
+            <ul class="clean red" style="margin-top:8px;">
+              <li><strong>🔐 логины и пароли</strong> к почте, МИС, внутренним порталам;</li>
+              <li><strong>💳 банковские данные</strong> и платёжную информацию;</li>
+              <li><strong>🏥 служебную информацию</strong> о пациентах, сотрудниках и внутренних процессах.</li>
+            </ul>
+            <div class="callout" style="margin-top:8px;">
+              <div class="icon">💡</div>
+              <div><strong>Определение для запоминания</strong><p>Фишинг — это социальная инженерия, реализованная через технические каналы: почту, сайты-подделки, мессенджеры и формы входа.</p></div>
+            </div>
+          </div>
+          <div class="card orange">
+            <div class="card-title"><span class="emoji">📡</span> Каналы распространения</div>
+            <ul class="clean">
+              <li><strong>📧 Электронная почта:</strong> основной канал, через который приходит до 90% фишинга.</li>
+              <li><strong>🌐 Сайты-подделки:</strong> копия портала Госуслуг, веб-почты, VPN или внутренней страницы авторизации.</li>
+              <li><strong>📱 Мессенджеры:</strong> Telegram, WhatsApp, сообщения якобы от «руководителя», «кадров», «ИТ-службы».</li>
+            </ul>
+            <div class="alert-rule" style="margin-top:8px;">
+              <strong>Визуальный образ</strong>
+              <div class="rule-text">Крючок с наживкой «Ваша учётная запись заблокирована» — классический сценарий давления на сотрудника через срочность и страх.</div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Почта · сайты-подделки · мессенджеры</span><span>Слайд 9 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Признаки фишингового письма">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 10 · практический навык</p>
+            <h2>Как распознать фишинг за 5 секунд</h2>
+            <p class="subtitle">У фишингового письма почти всегда есть набор признаков: странный адрес, срочность, ошибки, неожиданное вложение или ссылка, ведущая не туда, куда кажется.</p>
+          </div>
+          <div class="slide-icon">📨</div>
+        </header>
+        <div class="content grid-2">
+          <div class="card red">
+            <div class="card-title"><span class="emoji">🚩</span> Красные флаги</div>
+            <ul class="clean red">
+              <li><strong>📛 Неизвестный отправитель</strong> или домен вроде <strong>@gmail.com</strong> вместо <strong>@medorg.ru</strong>.</li>
+              <li><strong>❌ Орфографические и грамматические ошибки</strong>, нехарактерный стиль общения и странные формулировки.</li>
+              <li><strong>⏰ Давление срочностью:</strong> «пароль истекает через час», «перейдите по ссылке немедленно».</li>
+              <li><strong>🔗 Подозрительные ссылки:</strong> при наведении курсора адрес не совпадает с видимым текстом.</li>
+              <li><strong>📎 Неожиданные вложения:</strong> .exe, .scr, .zip, архивы с паролем или макросами.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="emoji">📞</span> Главное правило</div>
+            <div class="alert-rule">
+              <strong>Если есть хотя бы малейшее сомнение</strong>
+              <div class="rule-text">Не открывайте вложения и не переходите по ссылкам. Лучше позвоните отправителю по известному номеру, а не отвечайте на подозрительное письмо.</div>
+            </div>
+            <div class="body-text" style="margin-top:8px;">Наиболее опасны письма, которые маскируются под сообщения от главного врача, бухгалтерии, страховой компании, регулятора или ИТ-службы. Фишинг работает потому, что выглядит правдоподобно и давит на эмоции.</div>
+            <div class="callout warn" style="margin-top:8px;">
+              <div class="icon">☎️</div>
+              <div><strong>Заметка спикера</strong><p>«Пришло письмо от “главного врача” с просьбой срочно ввести логин? Не спешите — сначала наберите ему по известному номеру и проверьте запрос».</p></div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Проверяй отправителя · не спеши · звони для подтверждения</span><span>Слайд 10 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Социальная инженерия">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 11 · взлом человека</p>
+            <h2>Социальная инженерия — взлом человека, а не компьютера</h2>
+            <p class="subtitle">Злоумышленник может ничего не ломать технически: он просто убеждает сотрудника добровольно дать доступ, назвать пароль или выполнить опасное действие.</p>
+          </div>
+          <div class="slide-icon">🕵️</div>
+        </header>
+        <div class="content compare">
+          <div class="card">
+            <div class="card-title"><span class="emoji">🧠</span> Что это такое</div>
+            <p class="body-text">Социальная инженерия — это <strong>психологическое воздействие</strong> на сотрудника, чтобы он сам предоставил доступ, данные или совершил действие в интересах злоумышленника.</p>
+            <div class="tag-row">
+              <span class="tag blue">доверие</span>
+              <span class="tag">срочность</span>
+              <span class="tag red">страх и авторитет</span>
+            </div>
+            <p class="body-text" style="margin-top:8px;">Часто используется имитация авторитета, дефицита времени, служебной необходимости или «официальной проверки», чтобы выключить критическое мышление сотрудника.</p>
+          </div>
+          <div class="card red">
+            <div class="card-title"><span class="emoji">🎭</span> Кем представляется злоумышленник</div>
+            <ul class="clean red">
+              <li><strong>Начальником:</strong> «Срочно дайте доступ к отчёту, я на совещании».</li>
+              <li><strong>Сотрудником ИТ-службы:</strong> «Назовите пароль, я обновляю систему».</li>
+              <li><strong>Представителем госорганов:</strong> «Проверка Роскомнадзора, продиктуйте логин».</li>
+              <li><strong>Поставщиком услуг:</strong> «Уточните реквизиты и данные для оплаты».</li>
+            </ul>
+            <div class="alert-rule" style="margin-top:8px;">
+              <strong>Ключевая мысль</strong>
+              <div class="rule-text">В ИТ не спрашивают пароли. Если спрашивают — это злоумышленник или грубое нарушение процесса.</div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Психологическое давление · авторитет · срочность</span><span>Слайд 11 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Типичный сценарий атаки">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 12 · цепочка атаки</p>
+            <h2>Как выглядит реальная атака (шаг за шагом)</h2>
+            <p class="subtitle">Почти любая серьёзная атака состоит из простых этапов. Если разорвать цепочку на первом или втором шаге, катастрофы можно избежать.</p>
+          </div>
+          <div class="slide-icon">⛓️</div>
+        </header>
+        <div class="content">
+          <div class="steps-5">
+            <div class="step"><h3>Получение письма</h3><p>Сотрудник получает фишинговое письмо якобы от страховой компании с требованием подтвердить полис.</p></div>
+            <div class="step"><h3>Открытие вложения</h3><p>Запускается файл «Полис_подтверждение.exe» или документ с вредоносным содержимым.</p></div>
+            <div class="step"><h3>Установка вредоносного кода</h3><p>Троян-загрузчик тихо закрепляется в системе и открывает канал для злоумышленника.</p></div>
+            <div class="step"><h3>Проникновение в сеть</h3><p>Через заражённый ПК атакующий получает доступ к серверу, сетевым папкам или МИС.</p></div>
+            <div class="step"><h3>Шифрование или утечка</h3><p>Запускается вымогатель либо крадётся база пациентов и служебные документы.</p></div>
+          </div>
+          <div class="callout warn">
+            <div class="icon">⏳</div>
+            <div><strong>Сколько есть времени</strong><p>От первого письма до катастрофы может пройти <strong>от 15 минут до 2 часов</strong>. Иногда этого хватает лишь на одну ошибку. Чтобы разорвать цепочку, достаточно не открыть вложение или вовремя сообщить о подозрении.</p></div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Письмо → вложение → троян → сеть → утечка/шифрование</span><span>Слайд 12 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Признаки инцидента">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 13 · красные флаги</p>
+            <h2>Тревожные звоночки — действуйте немедленно</h2>
+            <p class="subtitle">Сотрудник не обязан сам расследовать инцидент, но обязан заметить тревожные признаки и быстро остановить распространение проблемы.</p>
+          </div>
+          <div class="slide-icon">🚩</div>
+        </header>
+        <div class="content grid-2">
+          <div class="card red">
+            <div class="card-title"><span class="emoji">👀</span> Что должно насторожить</div>
+            <ul class="clean red">
+              <li><strong>🐢 Компьютер работает необычно медленно</strong> — возможно, на фоне идёт шифрование файлов.</li>
+              <li><strong>📦 Появились неизвестные программы или ярлыки</strong>, которых раньше не было.</li>
+              <li><strong>🔒 Файлы не открываются</strong>, меняют расширение или внезапно становятся недоступными.</li>
+              <li><strong>🔑 Изменились пароли</strong> или система перестала принимать привычную учётную запись.</li>
+              <li><strong>🔄 Система требует повторную авторизацию</strong> много раз без понятной причины.</li>
+              <li><strong>💬 Появились сообщения о шифровании</strong> или текстовые файлы с инструкцией по оплате.</li>
+            </ul>
+          </div>
+          <div class="card orange">
+            <div class="card-title"><span class="emoji">🧯</span> Правило действий</div>
+            <div class="alert-rule">
+              <strong>При любом подозрении</strong>
+              <div class="rule-text">Отключите компьютер от сети, прекратите работу, не пытайтесь «починить всё самостоятельно» и немедленно сообщите ответственному лицу или ИТ/ИБ-службе.</div>
+            </div>
+            <p class="body-text" style="margin-top:8px;">Каждая минута имеет значение. Чем раньше заражённое устройство будет изолировано, тем выше шанс сохранить серверы, общие диски и рабочие станции коллег.</p>
+            <div class="callout warn" style="margin-top:8px;">
+              <div class="icon">⛔</div>
+              <div><strong>Заметка спикера</strong><p>«Не ждите, пока зашифруются все диски. Каждая минута на счету. Сомневаетесь — изолируйте и сообщайте».</p></div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Замедление · странные файлы · нештатные сообщения</span><span>Слайд 13 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Как снизить риск">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 14 · профилактика</p>
+            <h2>Что вы можете сделать уже сегодня</h2>
+            <p class="subtitle">Большая часть повседневной кибербезопасности — это простые дисциплинированные действия сотрудников и поддерживающие меры со стороны администраторов.</p>
+          </div>
+          <div class="slide-icon">✅</div>
+        </header>
+        <div class="content grid-2">
+          <div class="card green">
+            <div class="card-title"><span class="emoji">🧑‍⚕️</span> Чек-лист сотрудника</div>
+            <ul class="clean blue">
+              <li><strong>Использовать сложные и разные пароли:</strong> минимум 12 символов, буквы, цифры, спецсимволы.</li>
+              <li><strong>Не передавать учётные данные никому:</strong> даже начальнику, коллеге или «ИТ-специалисту».</li>
+              <li><strong>Проверять письма и вложения:</strong> сомневаетесь — не открывайте и уточняйте.</li>
+              <li><strong>Использовать только разрешённое ПО:</strong> не ставить свои программы и расширения.</li>
+              <li><strong>Сообщать о подозрительных событиях:</strong> странное письмо, звонок, поведение компьютера.</li>
+              <li><strong>Соблюдать внутренние регламенты:</strong> блокировка экрана, работа только в защищённой сети, хранение данных в положенных местах.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="emoji">🛠️</span> Дополнительно для администраторов</div>
+            <ul class="clean">
+              <li>регулярные обновления систем и приложений;</li>
+              <li>резервное копирование и проверка восстановления;</li>
+              <li>антивирусная защита и контроль событий;</li>
+              <li>ограничение прав пользователей и сегментация сети;</li>
+              <li>обучение персонала и регулярные фишинг-тренировки.</li>
+            </ul>
+            <div class="callout" style="margin-top:8px;">
+              <div class="icon">📋</div>
+              <div><strong>Заметка спикера</strong><p>«Эти правила простые, но именно они спасают от 90% повседневных угроз. Без дисциплины пользователя технические меры не срабатывают в полную силу».</p></div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Пароли · проверка писем · регламенты · обновления</span><span>Слайд 14 / 15</span></footer>
+      </article>
+
+      <article class="slide" data-title="Итоги">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 15 · выводы</p>
+            <h2>Что запомнить о киберугрозах в медицине</h2>
+            <p class="subtitle">Главная цель этой темы — сформировать настороженность и понятный алгоритм действий: заметить, не усугубить, быстро сообщить и не дать угрозе превратиться в катастрофу.</p>
+          </div>
+          <div class="slide-icon">🧩</div>
+        </header>
+        <div class="content">
+          <div class="takeaways">
+            <div class="takeaway"><div class="big">🎯</div><strong>Медицинские организации — привлекательная цель</strong><p>Из-за высокой ценности данных, медицинской тайны и критической важности непрерывной работы.</p></div>
+            <div class="takeaway"><div class="big">🧬</div><strong>Угрозы бывают внешние и внутренние</strong><p>Хакеры, вирусы, фишинг — снаружи; ошибки, нарушения процедур и халатность — внутри.</p></div>
+            <div class="takeaway"><div class="big">🎣</div><strong>Фишинг и социальная инженерия — самые частые векторы</strong><p>Через них злоумышленники получают доступ, не ломая системы напрямую.</p></div>
+            <div class="takeaway"><div class="big">⏰</div><strong>Своевременное распознавание спасает</strong><p>Чем раньше замечен инцидент, тем выше шанс остановить шифрование и утечку данных.</p></div>
+          </div>
+          <div class="callout warn">
+            <div class="icon">➡️</div>
+            <div><strong>Следующая тема</strong><p>«Правила работы с информационными системами в медорганизации»: аутентификация, управление доступом, пароли, электронная подпись, безопасная работа с почтой и мессенджерами.</p></div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Финальный акцент · переход к следующей теме</span><span>Слайд 15 / 15</span></footer>
+      </article>
+    </section>
+
+    <div class="progress" aria-hidden="true">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+  </main>
+
+  <nav class="nav" aria-label="Навигация по слайдам">
+    <button id="prevBtn" type="button">← Предыдущий</button>
+    <div class="dots" id="dots"></div>
+    <button id="nextBtn" type="button">Следующий →</button>
+  </nav>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const dotsWrap = document.getElementById('dots');
+      const currentNum = document.getElementById('currentNum');
+      const totalNum = document.getElementById('totalNum');
+      const progressFill = document.getElementById('progressFill');
+      let current = 0;
+      let touchStartX = 0;
+
+      totalNum.textContent = slides.length;
+
+      const dots = slides.map((slide, index) => {
+        const dot = document.createElement('button');
+        dot.className = 'dot';
+        dot.type = 'button';
+        dot.setAttribute('aria-label', 'Перейти к слайду ' + (index + 1) + ': ' + (slide.dataset.title || ''));
+        dot.addEventListener('click', () => goTo(index));
+        dotsWrap.appendChild(dot);
+        return dot;
+      });
+
+      function goTo(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('active', i === current);
+          if (i === current) {
+            const content = slide.querySelector('.content');
+            if (content) content.scrollTop = 0;
+          }
+        });
+        dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === slides.length - 1;
+        currentNum.textContent = current + 1;
+        progressFill.style.width = (((current + 1) / slides.length) * 100).toFixed(2) + '%';
+        document.title = (current + 1) + '/' + slides.length + ' · ' + (slides[current].dataset.title || 'Презентация');
+      }
+
+      prevBtn.addEventListener('click', () => goTo(current - 1));
+      nextBtn.addEventListener('click', () => goTo(current + 1));
+
+      document.addEventListener('keydown', (event) => {
+        const tag = (event.target && event.target.tagName) ? event.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea') return;
+        if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') {
+          event.preventDefault();
+          goTo(current + 1);
+        }
+        if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+          event.preventDefault();
+          goTo(current - 1);
+        }
+        if (event.key === 'Home') goTo(0);
+        if (event.key === 'End') goTo(slides.length - 1);
+      });
+
+      document.addEventListener('touchstart', (event) => {
+        touchStartX = event.changedTouches[0].screenX;
+      }, { passive: true });
+
+      document.addEventListener('touchend', (event) => {
+        const delta = event.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(delta) > 55) goTo(current + (delta < 0 ? 1 : -1));
+      }, { passive: true });
+
+      goTo(0);
+    }());
+  </script>
+</body>
+</html>

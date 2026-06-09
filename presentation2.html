@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Нормативно-правовая база ИБ в здравоохранении</title>
+  <style>
+    :root {
+      --primary: #1B3B6F;
+      --primary-dark: #102847;
+      --primary-soft: #EAF2FF;
+      --accent: #3A7CA5;
+      --accent-2: #F08A24;
+      --ink: #14213D;
+      --muted: #64748B;
+      --line: #D8E2F0;
+      --bg: #F5F9FF;
+      --white: #FFFFFF;
+      --green: #1F9D75;
+      --red: #D9534F;
+      --shadow: 0 24px 70px rgba(27, 59, 111, 0.18);
+      --card-shadow: 0 14px 34px rgba(27, 59, 111, 0.11);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 12%, rgba(58, 124, 165, 0.12), transparent 30%),
+        radial-gradient(circle at 92% 88%, rgba(240, 138, 36, 0.10), transparent 30%),
+        linear-gradient(135deg, #FFFFFF 0%, var(--bg) 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(27, 59, 111, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(27, 59, 111, 0.045) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.5), rgba(0,0,0,.08));
+      z-index: 0;
+    }
+
+    .deck-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 22px 110px;
+    }
+
+    .topbar {
+      width: min(1280px, 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin: 0 auto 16px;
+      color: var(--primary-dark);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+      font-size: 13px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      box-shadow: 0 10px 24px rgba(27, 59, 111, .25);
+      font-size: 20px;
+    }
+
+    .slide-counter {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 700;
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(216,226,240,.9);
+      padding: 10px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+    }
+
+    .viewport {
+      width: min(1280px, 100%);
+      aspect-ratio: 16 / 9;
+      min-height: 640px;
+      position: relative;
+      border-radius: 34px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background: var(--white);
+      border: 1px solid rgba(216, 226, 240, .88);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 18px;
+      padding: 54px 64px 38px;
+      opacity: 0;
+      transform: translateX(50px) scale(.985);
+      pointer-events: none;
+      transition: opacity .35s ease, transform .35s ease;
+      background:
+        radial-gradient(circle at 84% 18%, rgba(58, 124, 165, 0.13), transparent 24%),
+        radial-gradient(circle at 16% 84%, rgba(27, 59, 111, 0.06), transparent 32%),
+        linear-gradient(180deg, #FFFFFF 0%, #F8FBFF 100%);
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    .slide-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: start;
+      gap: 22px;
+    }
+
+    .kicker {
+      color: var(--accent);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-size: 13px;
+      margin: 0 0 8px;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1, h2 {
+      color: var(--primary);
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+    }
+
+    h1 { font-size: clamp(42px, 5.1vw, 74px); }
+    h2 { font-size: clamp(32px, 3.6vw, 54px); }
+
+    .subtitle {
+      margin-top: 16px;
+      color: #334155;
+      font-size: clamp(18px, 1.8vw, 28px);
+      line-height: 1.34;
+      max-width: 880px;
+      font-weight: 600;
+    }
+
+    .slide-icon {
+      min-width: 86px;
+      height: 86px;
+      border-radius: 28px;
+      display: grid;
+      place-items: center;
+      font-size: 40px;
+      color: var(--white);
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      box-shadow: 0 16px 34px rgba(27, 59, 111, .24);
+      position: relative;
+      isolation: isolate;
+    }
+
+    .slide-icon::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 32px;
+      border: 2px solid rgba(58, 124, 165, .14);
+      z-index: -1;
+    }
+
+    .content {
+      display: grid;
+      gap: 20px;
+      align-content: center;
+      min-height: 0;
+    }
+
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .grid-5 { grid-template-columns: repeat(5, 1fr); }
+
+    .card {
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      opacity: .95;
+    }
+
+    .card.orange::before { background: linear-gradient(90deg, var(--accent-2), #FFB15F); }
+    .card.green::before { background: linear-gradient(90deg, var(--green), #68D391); }
+    .card.red::before { background: linear-gradient(90deg, var(--red), var(--accent-2)); }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--primary-dark);
+      font-weight: 900;
+      font-size: clamp(17px, 1.5vw, 22px);
+      margin-bottom: 12px;
+    }
+
+    .card-title .emoji { font-size: 25px; }
+
+    .body-text {
+      color: #334155;
+      font-size: clamp(15px, 1.25vw, 18px);
+      line-height: 1.42;
+      font-weight: 560;
+    }
+
+    ul.clean {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    ul.clean li {
+      position: relative;
+      padding-left: 28px;
+      color: #29384F;
+      font-size: clamp(15px, 1.22vw, 18px);
+      line-height: 1.34;
+      font-weight: 620;
+    }
+
+    ul.clean li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: .55em;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 5px rgba(58, 124, 165, .13);
+    }
+
+    ul.clean.orange li::before { background: var(--accent-2); box-shadow: 0 0 0 5px rgba(240, 138, 36, .13); }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid #D6E6FA;
+      color: var(--primary-dark);
+      font-weight: 850;
+      font-size: 14px;
+    }
+
+    .chip.orange { background: #FFF3E6; border-color: #FFD9B3; color: #8A4300; }
+    .chip.dark { background: var(--primary); border-color: var(--primary); color: var(--white); }
+
+    .hero-layout {
+      display: grid;
+      grid-template-columns: 1.04fr .96fr;
+      gap: 26px;
+      align-items: stretch;
+    }
+
+    .big-visual {
+      min-height: 340px;
+      border-radius: 32px;
+      background:
+        radial-gradient(circle at 62% 34%, rgba(255,255,255,.9) 0 15%, transparent 16%),
+        linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      color: var(--white);
+      padding: 30px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 22px 44px rgba(27,59,111,.22);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .big-visual::before,
+    .big-visual::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      border: 2px dashed rgba(255,255,255,.28);
+    }
+
+    .big-visual::before { width: 360px; height: 360px; right: -130px; top: -110px; }
+    .big-visual::after { width: 260px; height: 260px; left: -90px; bottom: -110px; }
+
+    .visual-icons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .visual-icon {
+      min-height: 95px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.26);
+      display: grid;
+      place-items: center;
+      font-size: 42px;
+      backdrop-filter: blur(6px);
+    }
+
+    .visual-title {
+      position: relative;
+      z-index: 1;
+      font-size: 28px;
+      line-height: 1.16;
+      font-weight: 900;
+      letter-spacing: -.03em;
+      max-width: 520px;
+    }
+
+    .visual-note {
+      position: relative;
+      z-index: 1;
+      margin-top: 12px;
+      font-size: 17px;
+      line-height: 1.38;
+      opacity: .92;
+      font-weight: 650;
+    }
+
+    .pyramid {
+      display: grid;
+      gap: 12px;
+      align-items: center;
+      justify-items: center;
+      padding: 12px 0;
+    }
+
+    .pyramid-level {
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-radius: 20px;
+      color: var(--white);
+      font-weight: 900;
+      line-height: 1.18;
+      box-shadow: 0 14px 26px rgba(27,59,111,.14);
+      padding: 10px 18px;
+    }
+    .pyramid-level:nth-child(1) { width: 48%; background: var(--primary-dark); }
+    .pyramid-level:nth-child(2) { width: 64%; background: var(--primary); }
+    .pyramid-level:nth-child(3) { width: 80%; background: var(--accent); }
+    .pyramid-level:nth-child(4) { width: 96%; background: #6D99BD; }
+
+    .law-row {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 14px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(234, 242, 255, .72);
+      border: 1px solid #D6E6FA;
+      margin-bottom: 10px;
+    }
+
+    .law-code {
+      color: var(--white);
+      background: var(--primary);
+      border-radius: 16px;
+      padding: 13px 10px;
+      text-align: center;
+      font-weight: 950;
+      font-size: 20px;
+      box-shadow: 0 12px 22px rgba(27, 59, 111, .18);
+    }
+
+    .law-desc { font-size: 16px; line-height: 1.35; font-weight: 650; color: #324154; }
+
+    .principles {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    .principle {
+      border-radius: 22px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      padding: 18px 12px;
+      text-align: center;
+      box-shadow: 0 12px 26px rgba(27,59,111,.09);
+    }
+
+    .principle .num {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 950;
+    }
+
+    .principle strong {
+      display: block;
+      color: var(--primary-dark);
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .principle span {
+      display: block;
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.28;
+      font-weight: 600;
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .compare .card {
+      min-height: 380px;
+    }
+
+    .data-badges {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .data-badge {
+      border-radius: 18px;
+      background: #F8FBFF;
+      border: 1px solid var(--line);
+      padding: 12px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      font-size: 14px;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      counter-reset: step;
+    }
+
+    .step {
+      counter-increment: step;
+      padding: 22px;
+      border-radius: 24px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      box-shadow: var(--card-shadow);
+      position: relative;
+      min-height: 180px;
+    }
+
+    .step::before {
+      content: counter(step);
+      width: 42px;
+      height: 42px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      font-weight: 950;
+      margin-bottom: 14px;
+    }
+
+    .step h3 { color: var(--primary-dark); font-size: 19px; margin-bottom: 8px; }
+    .step p { color: #475569; line-height: 1.34; font-weight: 620; font-size: 15px; }
+
+    .callout {
+      border-radius: 26px;
+      padding: 22px 24px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: var(--white);
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      box-shadow: 0 16px 34px rgba(27,59,111,.22);
+    }
+
+    .callout .callout-icon {
+      min-width: 58px;
+      height: 58px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,.16);
+      font-size: 30px;
+    }
+
+    .callout strong { font-size: 19px; line-height: 1.25; }
+    .callout p { margin-top: 5px; line-height: 1.32; opacity: .92; font-weight: 600; }
+
+    .matrix {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 22px;
+    }
+
+    .regulators {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .regulator {
+      border-radius: 22px;
+      padding: 18px;
+      background: var(--primary-soft);
+      border: 1px solid #D6E6FA;
+    }
+    .regulator strong { color: var(--primary); font-size: 20px; display: block; margin-bottom: 8px; }
+    .regulator p { color: #334155; line-height: 1.32; font-weight: 630; }
+
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .doc-card {
+      min-height: 142px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(27,59,111,.09);
+    }
+
+    .doc-card .doc-icon { font-size: 30px; margin-bottom: 9px; }
+    .doc-card strong { display: block; color: var(--primary-dark); font-size: 17px; margin-bottom: 7px; }
+    .doc-card span { display: block; color: #475569; font-weight: 620; font-size: 14px; line-height: 1.3; }
+
+    .responsibility-grid {
+      display: grid;
+      grid-template-columns: .95fr 1.05fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .penalty-card {
+      border-radius: 24px;
+      padding: 20px;
+      background: linear-gradient(135deg, #FFF3E6, #FFFFFF);
+      border: 1px solid #FFD9B3;
+      box-shadow: 0 12px 26px rgba(240, 138, 36, .12);
+    }
+    .penalty-card strong { color: #8A4300; font-size: 18px; display: block; margin-bottom: 10px; }
+
+    .article-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .article-item {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 12px;
+      align-items: center;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      padding: 12px;
+      background: #F8FBFF;
+    }
+
+    .article-item b {
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 17px;
+    }
+
+    .article-item span { font-weight: 650; color: #334155; line-height: 1.3; }
+
+    .takeaways {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .takeaway {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: var(--card-shadow);
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .takeaway .big { font-size: 38px; }
+    .takeaway strong { color: var(--primary-dark); font-size: 18px; line-height: 1.2; }
+    .takeaway p { color: #475569; font-size: 14px; line-height: 1.32; font-weight: 620; }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      border-top: 1px solid rgba(216,226,240,.8);
+      padding-top: 14px;
+    }
+
+    .source-note {
+      max-width: 850px;
+      font-size: 12px;
+      line-height: 1.25;
+      color: #64748B;
+      font-weight: 650;
+    }
+
+    .progress {
+      width: min(1280px, 100%);
+      margin-top: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(27,59,111,.10);
+      border: 1px solid rgba(216,226,240,.8);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width .25s ease;
+    }
+
+    .nav {
+      position: fixed;
+      z-index: 5;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      width: min(900px, calc(100% - 28px));
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .82);
+      border: 1px solid rgba(216, 226, 240, .92);
+      box-shadow: 0 18px 50px rgba(27,59,111,.18);
+      backdrop-filter: blur(16px);
+    }
+
+    .nav button {
+      border: 0;
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 18px;
+      border-radius: 999px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(27,59,111,.22);
+      transition: transform .15s ease, background .15s ease, opacity .15s ease;
+      white-space: nowrap;
+      font-size: 15px;
+    }
+
+    .nav button:hover { transform: translateY(-1px); background: var(--primary-dark); }
+    .nav button:disabled { opacity: .42; cursor: not-allowed; transform: none; }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      border: 0;
+      padding: 0;
+      background: rgba(27,59,111,.22);
+      box-shadow: none;
+      cursor: pointer;
+      transition: width .2s ease, background .2s ease;
+    }
+
+    .dot.active {
+      width: 34px;
+      background: var(--accent-2);
+    }
+
+    .mini-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #D6E6FA;
+      padding: 8px 11px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .title-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    .owner-line {
+      margin-top: 24px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: #334155;
+      font-size: 18px;
+      font-weight: 800;
+      background: rgba(255,255,255,.76);
+      border: 1px solid var(--line);
+      padding: 14px 18px;
+      border-radius: 18px;
+      box-shadow: 0 10px 24px rgba(27,59,111,.09);
+    }
+
+    @media (max-width: 980px) {
+      .deck-shell { justify-content: flex-start; padding: 18px 12px 104px; }
+      .viewport { aspect-ratio: auto; min-height: 0; height: auto; overflow: visible; box-shadow: none; border-radius: 24px; background: transparent; border: 0; }
+      .slide { display: none; position: relative; min-height: auto; padding: 30px 20px 24px; border-radius: 26px; box-shadow: var(--shadow); border: 1px solid var(--line); }
+      .slide.active { display: grid; }
+      .slide-header { grid-template-columns: 1fr; }
+      .slide-icon { width: 70px; height: 70px; min-width: 70px; border-radius: 22px; font-size: 32px; }
+      .hero-layout, .grid-2, .grid-3, .grid-4, .grid-5, .compare, .matrix, .responsibility-grid, .takeaways { grid-template-columns: 1fr; }
+      .principles { grid-template-columns: repeat(2, 1fr); }
+      .timeline { grid-template-columns: 1fr 1fr; }
+      .doc-grid { grid-template-columns: 1fr 1fr; }
+      .compare .card { min-height: auto; }
+      .big-visual { min-height: 280px; }
+      .nav { grid-template-columns: 1fr 1fr; border-radius: 28px; }
+      .dots { grid-column: 1 / -1; order: -1; flex-wrap: wrap; }
+      .nav button { width: 100%; padding: 13px 12px; font-size: 14px; }
+    }
+
+    @media (max-width: 560px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .principles, .timeline, .doc-grid, .data-badges, .regulators { grid-template-columns: 1fr; }
+      .pyramid-level:nth-child(n) { width: 100%; }
+      .law-row, .article-item { grid-template-columns: 1fr; }
+      .visual-icons { grid-template-columns: 1fr 1fr; }
+      .slide-footer { flex-direction: column; align-items: flex-start; }
+      h1 { font-size: 34px; }
+      h2 { font-size: 30px; }
+      .subtitle { font-size: 18px; }
+      .brand { font-size: 12px; }
+      .owner-line { font-size: 15px; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .topbar, .nav, .progress { display: none !important; }
+      .deck-shell { padding: 0; display: block; }
+      .viewport { width: 100%; height: auto; aspect-ratio: auto; box-shadow: none; border: 0; overflow: visible; }
+      .slide { position: relative; opacity: 1 !important; transform: none !important; pointer-events: auto; page-break-after: always; min-height: 100vh; display: grid !important; border: 0; border-radius: 0; }
+    }
+
+
+    /* =========================================================
+       FIX: safe fitting layout for dense presentation slides
+       - keeps 16:9 on desktop
+       - prevents footer/content overlap
+       - makes dense slide body scroll internally instead of shifting
+       - improves mobile wrapping
+       ========================================================= */
+    html, body { height: 100%; }
+
+    .deck-shell {
+      min-height: 100svh;
+      justify-content: flex-start;
+      padding: clamp(10px, 2vh, 22px) 16px 92px;
+    }
+
+    .topbar {
+      flex: 0 0 auto;
+      margin-bottom: 10px;
+    }
+
+    .viewport {
+      width: min(1280px, calc(100vw - 32px));
+      height: min(calc((100vw - 32px) * 9 / 16), calc(100svh - 154px), 720px);
+      min-height: 0;
+      aspect-ratio: 16 / 9;
+      border-radius: 28px;
+    }
+
+    .slide {
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .content {
+      min-height: 0;
+      overflow: auto;
+      align-content: start;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(27, 59, 111, .35) transparent;
+      padding-right: 2px;
+    }
+
+    .content::-webkit-scrollbar { width: 8px; }
+    .content::-webkit-scrollbar-thumb {
+      background: rgba(27, 59, 111, .25);
+      border-radius: 999px;
+    }
+    .content::-webkit-scrollbar-track { background: transparent; }
+
+    .card, .doc-card, .step, .takeaway, .penalty-card,
+    .law-row, .article-item, .regulator, .principle {
+      min-width: 0;
+    }
+
+    @media (min-width: 981px) {
+      .slide {
+        gap: clamp(7px, .9vw, 13px);
+        padding:
+          clamp(18px, 2.05vw, 32px)
+          clamp(22px, 3vw, 44px)
+          clamp(14px, 1.65vw, 24px);
+      }
+
+      .slide-header {
+        gap: 14px;
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+
+      .kicker {
+        font-size: clamp(10px, .86vw, 12px);
+        margin-bottom: 5px;
+        letter-spacing: .105em;
+      }
+
+      h1 { font-size: clamp(34px, 4vw, 58px); line-height: 1.02; }
+      h2 { font-size: clamp(26px, 2.9vw, 40px); line-height: 1.04; }
+
+      .subtitle {
+        margin-top: 7px;
+        font-size: clamp(13px, 1.16vw, 17px);
+        line-height: 1.24;
+        max-width: 940px;
+      }
+
+      .slide-icon {
+        min-width: 58px;
+        width: 58px;
+        height: 58px;
+        border-radius: 18px;
+        font-size: 28px;
+      }
+      .slide-icon::after { inset: -5px; border-radius: 23px; }
+
+      .content { gap: clamp(8px, .95vw, 14px); }
+      .grid-2, .grid-3, .grid-4, .grid-5,
+      .hero-layout, .matrix, .compare, .responsibility-grid,
+      .takeaways, .timeline, .doc-grid { gap: clamp(8px, 1.05vw, 14px); }
+
+      .card {
+        padding: clamp(11px, 1.35vw, 18px);
+        border-radius: 18px;
+      }
+      .card::before { height: 4px; }
+
+      .card-title {
+        gap: 8px;
+        margin-bottom: 7px;
+        font-size: clamp(13px, 1.08vw, 16px);
+      }
+      .card-title .emoji { font-size: 20px; }
+
+      .body-text,
+      ul.clean li {
+        font-size: clamp(11.5px, 1vw, 14.5px);
+        line-height: 1.24;
+      }
+      ul.clean { gap: 5px; }
+      ul.clean li { padding-left: 19px; }
+      ul.clean li::before {
+        width: 7px;
+        height: 7px;
+        top: .52em;
+        box-shadow: 0 0 0 4px rgba(58, 124, 165, .11);
+      }
+      ul.clean.orange li::before { box-shadow: 0 0 0 4px rgba(240, 138, 36, .11); }
+
+      .chips { gap: 7px; margin-top: 8px; }
+      .chip { padding: 5px 8px; font-size: 11px; gap: 5px; }
+
+      .hero-layout { grid-template-columns: 1.01fr .99fr; }
+      .big-visual {
+        min-height: 0;
+        padding: clamp(14px, 1.5vw, 20px);
+        border-radius: 22px;
+      }
+      .visual-icons { gap: 8px; }
+      .visual-icon {
+        min-height: clamp(48px, 7.2vh, 68px);
+        border-radius: 16px;
+        font-size: clamp(24px, 2.5vw, 32px);
+      }
+      .visual-title { font-size: clamp(18px, 1.9vw, 24px); line-height: 1.12; }
+      .visual-note { margin-top: 6px; font-size: clamp(11.5px, 1.05vw, 14px); line-height: 1.22; }
+
+      .pyramid { gap: 7px; padding: 0; }
+      .pyramid-level {
+        min-height: 42px;
+        padding: 6px 12px;
+        border-radius: 14px;
+        font-size: clamp(12px, 1.1vw, 14px);
+        line-height: 1.12;
+      }
+      .pyramid-level small { font-size: 10px; line-height: 1.1; }
+
+      .law-row {
+        grid-template-columns: 86px minmax(0, 1fr);
+        gap: 8px;
+        padding: 8px;
+        margin-bottom: 6px;
+        border-radius: 14px;
+      }
+      .law-code {
+        padding: 8px 5px;
+        border-radius: 11px;
+        font-size: 14px;
+      }
+      .law-desc { font-size: 11.8px; line-height: 1.22; }
+
+      .principles { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+      .principle { padding: 9px 7px; border-radius: 15px; }
+      .principle .num {
+        width: 29px;
+        height: 29px;
+        margin-bottom: 5px;
+        border-radius: 10px;
+        font-size: 12px;
+      }
+      .principle strong { font-size: 12.5px; margin-bottom: 3px; }
+      .principle span { font-size: 10.4px; line-height: 1.18; }
+
+      .compare .card { min-height: 0; }
+      .data-badges { gap: 7px; margin-top: 8px; }
+      .data-badge {
+        min-height: 34px;
+        padding: 7px;
+        border-radius: 12px;
+        font-size: 10.8px;
+        line-height: 1.18;
+        gap: 5px;
+      }
+
+      .timeline { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .step {
+        min-height: 0;
+        padding: 12px;
+        border-radius: 17px;
+      }
+      .step::before {
+        width: 29px;
+        height: 29px;
+        border-radius: 10px;
+        margin-bottom: 7px;
+        font-size: 12px;
+      }
+      .step h3 { font-size: 13.5px; margin-bottom: 4px; line-height: 1.15; }
+      .step p { font-size: 11.2px; line-height: 1.2; }
+
+      .callout {
+        padding: 11px 14px;
+        border-radius: 17px;
+        gap: 10px;
+      }
+      .callout .callout-icon {
+        min-width: 40px;
+        width: 40px;
+        height: 40px;
+        border-radius: 13px;
+        font-size: 21px;
+      }
+      .callout strong { font-size: 14px; line-height: 1.16; }
+      .callout p { margin-top: 2px; font-size: 11.5px; line-height: 1.22; }
+
+      .regulators { gap: 9px; margin-top: 7px; }
+      .regulator { padding: 10px; border-radius: 15px; }
+      .regulator strong { font-size: 14px; margin-bottom: 4px; }
+      .regulator p { font-size: 11.4px; line-height: 1.2; }
+
+      .doc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .doc-card {
+        min-height: 0;
+        padding: 11px;
+        border-radius: 16px;
+      }
+      .doc-card .doc-icon { font-size: 21px; margin-bottom: 4px; }
+      .doc-card strong { font-size: 12.5px; margin-bottom: 4px; line-height: 1.15; }
+      .doc-card span { font-size: 10.7px; line-height: 1.18; }
+
+      .penalty-card { padding: 11px; border-radius: 15px; }
+      .penalty-card strong { font-size: 13px; margin-bottom: 5px; }
+      .article-list { gap: 6px; }
+      .article-item {
+        grid-template-columns: 48px minmax(0, 1fr);
+        gap: 7px;
+        padding: 7px;
+        border-radius: 13px;
+      }
+      .article-item b { padding: 6px 4px; font-size: 12.5px; border-radius: 10px; }
+      .article-item span { font-size: 11.2px; line-height: 1.16; }
+
+      .takeaways { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .takeaway {
+        min-height: 0;
+        padding: 11px;
+        border-radius: 17px;
+        gap: 5px;
+      }
+      .takeaway .big { font-size: 24px; line-height: 1; }
+      .takeaway strong { font-size: 12.8px; line-height: 1.12; }
+      .takeaway p { font-size: 10.8px; line-height: 1.18; }
+
+      .slide-footer {
+        padding-top: 7px;
+        font-size: 10.2px;
+        line-height: 1.2;
+        gap: 8px;
+      }
+      .source-note { font-size: 9.8px; line-height: 1.16; }
+
+      .mini-tag { padding: 5px 8px; font-size: 10.8px; }
+      .title-meta { gap: 7px; margin-top: 12px; }
+      .owner-line {
+        margin-top: 14px;
+        padding: 9px 12px;
+        border-radius: 14px;
+        gap: 8px;
+        font-size: 14px;
+      }
+
+      .progress { margin-top: 8px; gap: 8px; }
+      .progress-bar { height: 6px; }
+      .nav {
+        bottom: 12px;
+        padding: 8px 10px;
+        gap: 10px;
+      }
+      .nav button { padding: 10px 14px; font-size: 13px; }
+      .dot { width: 9px; height: 9px; }
+      .dot.active { width: 26px; }
+    }
+
+    @media (max-width: 980px) {
+      .deck-shell { padding: 14px 12px 118px; }
+      .viewport {
+        width: min(100%, calc(100vw - 24px));
+        height: auto;
+        max-height: none;
+        overflow: visible;
+      }
+      .slide {
+        overflow: visible;
+        gap: 14px;
+      }
+      .content {
+        overflow: visible;
+        padding-right: 0;
+      }
+      .slide.active { min-height: auto; }
+      .card { padding: 18px; }
+      .slide-footer { gap: 8px; }
+    }
+
+    @media (max-width: 560px) {
+      .deck-shell { padding-left: 10px; padding-right: 10px; }
+      .slide { padding: 24px 16px 20px; }
+      .nav { width: calc(100% - 20px); bottom: 10px; padding: 9px; }
+      .dots { gap: 6px; }
+      .dot { width: 9px; height: 9px; }
+      .dot.active { width: 24px; }
+      .card { padding: 16px; border-radius: 20px; }
+      .callout { align-items: flex-start; }
+    }
+
+  </style>
+</head>
+<body>
+  <main class="deck-shell">
+    <div class="topbar" aria-label="Информация о презентации">
+      <div class="brand"><span class="brand-badge">⚕</span><span>ИБ в здравоохранении · правовая база</span></div>
+      <div class="slide-counter"><span id="currentNum">1</span> / <span id="totalNum">10</span></div>
+    </div>
+
+    <section class="viewport" aria-live="polite">
+      <!-- Slide 1 -->
+      <article class="slide active" data-title="Титульный">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 01 · вводная тема</p>
+            <h1>Нормативно-правовая база информационной безопасности в здравоохранении</h1>
+            <p class="subtitle">Законодательные требования к защите информации в медицинских организациях</p>
+            <div class="title-meta">
+              <span class="mini-tag">⚖️ 152-ФЗ</span>
+              <span class="mini-tag">🏥 323-ФЗ</span>
+              <span class="mini-tag">🛡️ 187-ФЗ</span>
+              <span class="mini-tag">🔐 ФСТЭК / ФСБ</span>
+            </div>
+            <div class="owner-line"><span>[Ваше ФИО]</span><span>·</span><span>[Организация]</span><span>·</span><span>2026</span></div>
+          </div>
+          <div class="slide-icon">⚖️</div>
+        </header>
+        <div class="content hero-layout">
+          <div class="big-visual">
+            <div class="visual-icons">
+              <div class="visual-icon">🏥</div>
+              <div class="visual-icon">🔐</div>
+              <div class="visual-icon">📋</div>
+              <div class="visual-icon">🛡️</div>
+              <div class="visual-icon">👤</div>
+              <div class="visual-icon">💾</div>
+            </div>
+            <div>
+              <div class="visual-title">Правила защиты данных — часть безопасности пациента</div>
+              <p class="visual-note">Медицинская организация одновременно хранит персональные данные, сведения о здоровье, электронные документы, учетные записи и события ИБ.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="emoji">🎯</span> Цель занятия</div>
+            <ul class="clean">
+              <li>Понять, какие законы определяют обязанности медорганизации.</li>
+              <li>Разобрать связь между персональными данными, медицинской тайной и ИБ.</li>
+              <li>Показать, за что отвечает руководство, ИТ/ИБ и каждый сотрудник.</li>
+              <li>Сформировать практическую «карту требований» для ежедневной работы.</li>
+            </ul>
+            <div class="chips">
+              <span class="chip dark">юридическая основа</span>
+              <span class="chip">практические правила</span>
+              <span class="chip orange">ответственность</span>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>НПА ИБ в здравоохранении</span><span>Слайд 1 / 10</span></footer>
+      </article>
+
+      <!-- Slide 2 -->
+      <article class="slide" data-title="Зачем нужна правовая база">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 02 · смысл регулирования</p>
+            <h2>Почему государство регулирует ИБ в медицине?</h2>
+            <p class="subtitle">Здравоохранение работает с данными, от которых зависят права граждан, качество помощи, непрерывность лечения и доверие к системе.</p>
+          </div>
+          <div class="slide-icon">🏛️</div>
+        </header>
+        <div class="content grid-3">
+          <div class="card">
+            <div class="card-title"><span class="emoji">👤</span> Защита прав пациентов</div>
+            <ul class="clean">
+              <li>Пациент имеет право на уважение частной жизни и сохранность сведений о себе.</li>
+              <li>Данные о здоровье относятся к особо чувствительной информации.</li>
+              <li>Ошибки обработки могут повлиять на лечение, работу, страхование и социальные права.</li>
+            </ul>
+          </div>
+          <div class="card orange">
+            <div class="card-title"><span class="emoji">🚨</span> Предотвращение утечек</div>
+            <ul class="clean orange">
+              <li>Утечка медданных наносит вред пациенту и организации.</li>
+              <li>Нарушения приводят к штрафам, проверкам, судебным рискам.</li>
+              <li>Инцидент может стать публичным и разрушить доверие граждан.</li>
+            </ul>
+          </div>
+          <div class="card green">
+            <div class="card-title"><span class="emoji">🩺</span> Устойчивая работа</div>
+            <ul class="clean">
+              <li>МИС, ЭМК, лабораторные системы и телемедицина должны быть доступны.</li>
+              <li>Регулирование задает минимальный уровень безопасности процессов.</li>
+              <li>ИБ снижает риск простоя, потери данных и срыва медицинской помощи.</li>
+            </ul>
+          </div>
+          <div class="card" style="grid-column: 1 / -1;">
+            <div class="card-title"><span class="emoji">🔎</span> Ключевой вывод</div>
+            <p class="body-text">Правовая база нужна не «для бумажек», а для управляемой защиты: кто имеет доступ, какие данные можно обрабатывать, как реагировать на инциденты, какие меры контроля должны быть внедрены и кто несет ответственность.</p>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Пациент · конфиденциальность · устойчивость · доверие</span><span>Слайд 2 / 10</span></footer>
+      </article>
+
+      <!-- Slide 3 -->
+      <article class="slide" data-title="Основные документы">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 03 · карта законодательства</p>
+            <h2>Законодательная база РФ</h2>
+            <p class="subtitle">Требования формируются на нескольких уровнях: федеральные законы задают обязанности, подзаконные акты уточняют порядок, регуляторы определяют меры защиты.</p>
+          </div>
+          <div class="slide-icon">📚</div>
+        </header>
+        <div class="content matrix">
+          <div class="card">
+            <div class="card-title"><span class="emoji">🔺</span> Пирамида регулирования</div>
+            <div class="pyramid" aria-label="Пирамида нормативных документов">
+              <div class="pyramid-level">Требования ФСТЭК и ФСБ<br><small>технические и организационные меры</small></div>
+              <div class="pyramid-level">Подзаконные акты<br><small>постановления, приказы, методики</small></div>
+              <div class="pyramid-level">Федеральные законы<br><small>152-ФЗ · 187-ФЗ · 323-ФЗ · ТК РФ</small></div>
+              <div class="pyramid-level">Конституционные права граждан<br><small>частная жизнь, тайна, защита информации</small></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="emoji">⚖️</span> Основные документы</div>
+            <div class="law-row"><div class="law-code">152-ФЗ</div><div class="law-desc">Задает правила обработки персональных данных, права субъектов и обязанности оператора.</div></div>
+            <div class="law-row"><div class="law-code">323-ФЗ</div><div class="law-desc">Закрепляет медицинскую тайну и правила раскрытия сведений о здоровье.</div></div>
+            <div class="law-row"><div class="law-code">187-ФЗ</div><div class="law-desc">Регулирует безопасность критической информационной инфраструктуры.</div></div>
+            <div class="law-row"><div class="law-code">ТК РФ</div><div class="law-desc">Связывает обязанности работника с трудовой дисциплиной, локальными актами и режимом тайны.</div></div>
+          </div>
+          <div class="callout" style="grid-column: 1 / -1;">
+            <div class="callout-icon">🧭</div>
+            <div><strong>Практический ориентир:</strong><p>медорганизация должна не только знать законы, но и перевести их в локальные документы, роли, доступы, журналы событий, обучение персонала и регулярный контроль.</p></div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Федеральные законы → подзаконные акты → требования регуляторов → локальные правила</span><span>Слайд 3 / 10</span></footer>
+      </article>
+
+      <!-- Slide 4 -->
+      <article class="slide" data-title="152-ФЗ">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 04 · персональные данные</p>
+            <h2>152-ФЗ — основа защиты ПДн</h2>
+            <p class="subtitle">Медицинская организация является оператором персональных данных: она определяет цели, состав данных, действия с ними и обязана обеспечивать их защиту.</p>
+          </div>
+          <div class="slide-icon">🔐</div>
+        </header>
+        <div class="content">
+          <div class="principles">
+            <div class="principle"><div class="num">1</div><strong>Законность</strong><span>обработка должна иметь правовое основание и понятную цель</span></div>
+            <div class="principle"><div class="num">2</div><strong>Ограничение целей</strong><span>нельзя использовать данные «на всякий случай»</span></div>
+            <div class="principle"><div class="num">3</div><strong>Минимизация</strong><span>собираются только необходимые сведения</span></div>
+            <div class="principle"><div class="num">4</div><strong>Безопасность</strong><span>нужны организационные и технические меры защиты</span></div>
+            <div class="principle"><div class="num">5</div><strong>Ответственность</strong><span>оператор и сотрудники отвечают за нарушения</span></div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title"><span class="emoji">🏥</span> Что это значит для медорганизации</div>
+              <ul class="clean">
+                <li>Нужно определить цели обработки: лечение, диагностика, учет, страхование, отчетность.</li>
+                <li>Нужно ограничить доступ: каждый сотрудник видит только данные, необходимые для работы.</li>
+                <li>Нужно вести учет действий, разграничивать права, защищать базы, рабочие станции и каналы связи.</li>
+              </ul>
+            </div>
+            <div class="card orange">
+              <div class="card-title"><span class="emoji">⚠️</span> Риск нарушения</div>
+              <ul class="clean orange">
+                <li>Сбор лишних данных без понятной цели.</li>
+                <li>Передача сведений третьим лицам без основания.</li>
+                <li>Доступ сотрудника к карточкам пациентов «из любопытства».</li>
+                <li>Хранение файлов с ПДн без защиты, пароля и контроля доступа.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="callout"><div class="callout-icon">✅</div><div><strong>Вывод:</strong><p>152-ФЗ превращает защиту персональных данных в управляемый процесс: цели, согласия/основания, доступы, сроки хранения, меры безопасности и ответственность.</p></div></div>
+        </div>
+        <footer class="slide-footer"><span>Оператор ПДн · правовые основания · меры защиты</span><span>Слайд 4 / 10</span></footer>
+      </article>
+
+      <!-- Slide 5 -->
+      <article class="slide" data-title="Какие данные защищаем">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 05 · категории данных</p>
+            <h2>Персональные и специальные категории</h2>
+            <p class="subtitle">В медицине защищаются не только ФИО и контакты. Наибольшую чувствительность имеют сведения о здоровье, диагнозах, факте обращения и результатах обследований.</p>
+          </div>
+          <div class="slide-icon">🧬</div>
+        </header>
+        <div class="content compare">
+          <div class="card">
+            <div class="card-title"><span class="emoji">👤</span> Обычные персональные данные</div>
+            <p class="body-text">Позволяют прямо или косвенно определить человека. Используются для идентификации пациента, учета услуг, связи, документооборота и взаимодействия со страховыми/госорганами.</p>
+            <div class="data-badges">
+              <div class="data-badge">🪪 ФИО</div>
+              <div class="data-badge">🎂 дата рождения</div>
+              <div class="data-badge">🏠 адрес</div>
+              <div class="data-badge">📞 телефон</div>
+              <div class="data-badge">📘 паспорт</div>
+              <div class="data-badge">🧾 СНИЛС</div>
+              <div class="data-badge">💳 полис ОМС/ДМС</div>
+              <div class="data-badge">📧 email</div>
+            </div>
+          </div>
+          <div class="card orange">
+            <div class="card-title"><span class="emoji">🩺</span> Специальные категории</div>
+            <p class="body-text">Эти сведения требуют повышенного внимания, потому что раскрывают состояние здоровья и могут причинить существенный вред человеку при утечке или неправильном использовании.</p>
+            <div class="data-badges">
+              <div class="data-badge">❤️ состояние здоровья</div>
+              <div class="data-badge">🧫 диагнозы</div>
+              <div class="data-badge">🧪 результаты анализов</div>
+              <div class="data-badge">♿ инвалидность</div>
+              <div class="data-badge">🏥 факт обращения</div>
+              <div class="data-badge">💊 назначения</div>
+              <div class="data-badge">📈 история лечения</div>
+              <div class="data-badge">🧠 психиатрические сведения</div>
+            </div>
+          </div>
+          <div class="callout" style="grid-column: 1 / -1;"><div class="callout-icon">🔒</div><div><strong>Важно:</strong><p>если документ, файл, снимок, выгрузка или сообщение позволяют связать медицинскую информацию с конкретным человеком — это объект защиты, даже если там нет слова «диагноз».</p></div></div>
+        </div>
+        <footer class="slide-footer"><span>ФИО и контакты + сведения о здоровье = повышенный уровень риска</span><span>Слайд 5 / 10</span></footer>
+      </article>
+
+      <!-- Slide 6 -->
+      <article class="slide" data-title="Медицинская тайна">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 06 · 323-ФЗ</p>
+            <h2>Ст. 13 323-ФЗ — медицинская тайна</h2>
+            <p class="subtitle">Медицинская тайна охватывает сведения о факте обращения за медицинской помощью, состоянии здоровья, диагнозе и другие сведения, полученные при обследовании и лечении.</p>
+          </div>
+          <div class="slide-icon">🤫</div>
+        </header>
+        <div class="content grid-3">
+          <div class="card">
+            <div class="card-title"><span class="emoji">📌</span> Что относится к тайне</div>
+            <ul class="clean">
+              <li>Сам факт обращения пациента в медорганизацию.</li>
+              <li>Сведения о состоянии здоровья и диагнозе.</li>
+              <li>Результаты обследований, анализов, назначений и лечения.</li>
+              <li>Иные сведения, ставшие известными при оказании помощи.</li>
+            </ul>
+          </div>
+          <div class="card orange">
+            <div class="card-title"><span class="emoji">🧾</span> Когда раскрытие возможно</div>
+            <ul class="clean orange">
+              <li>С письменного согласия пациента или его представителя.</li>
+              <li>В случаях, прямо предусмотренных законом.</li>
+              <li>По законным запросам уполномоченных органов.</li>
+              <li>Для целей медицинской помощи, учета и контроля — в установленном порядке.</li>
+            </ul>
+          </div>
+          <div class="card red">
+            <div class="card-title"><span class="emoji">⚠️</span> Ответственность</div>
+            <ul class="clean orange">
+              <li>Разглашение может повлечь дисциплинарные меры.</li>
+              <li>Возможна гражданско-правовая и административная ответственность.</li>
+              <li>Ст. 137 УК РФ связана с нарушением неприкосновенности частной жизни.</li>
+              <li>Нарушение тайны подрывает доверие к врачу и организации.</li>
+            </ul>
+          </div>
+          <div class="callout" style="grid-column: 1 / -1;"><div class="callout-icon">🗣️</div><div><strong>Практическое правило:</strong><p>не обсуждать пациента в коридорах, мессенджерах, лифте, соцсетях и не передавать сведения родственникам, работодателям или знакомым без законного основания.</p></div></div>
+        </div>
+        <footer class="slide-footer"><span>Медицинская тайна — не только диагноз, но и сам факт обращения</span><span>Слайд 6 / 10</span></footer>
+      </article>
+
+      <!-- Slide 7 -->
+      <article class="slide" data-title="187-ФЗ и регуляторы">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 07 · КИИ и регуляторы</p>
+            <h2>187-ФЗ, ФСТЭК, ФСБ</h2>
+            <p class="subtitle">Если информационные системы медорганизации относятся к критической информационной инфраструктуре или работают с государственными ресурсами, требования к защите становятся строже.</p>
+          </div>
+          <div class="slide-icon">🛡️</div>
+        </header>
+        <div class="content matrix">
+          <div class="card">
+            <div class="card-title"><span class="emoji">🏥</span> КИИ в здравоохранении</div>
+            <ul class="clean">
+              <li>КИИ — системы, нарушение работы которых может привести к значимым последствиям.</li>
+              <li>В медицине это могут быть МИС, лабораторные контуры, системы записи, диагностики, обмена данными.</li>
+              <li>Организация проводит категорирование, определяет значимость объектов и внедряет меры защиты.</li>
+              <li>Особое внимание — непрерывности работы и сохранности медицинских данных.</li>
+            </ul>
+            <div class="regulators">
+              <div class="regulator"><strong>ФСТЭК</strong><p>требования к созданию систем безопасности, защите значимых объектов КИИ, контролю и журналированию.</p></div>
+              <div class="regulator"><strong>ФСБ</strong><p>вопросы криптографической защиты, СКЗИ, защиты каналов связи и сертификатов.</p></div>
+            </div>
+          </div>
+          <div class="card orange">
+            <div class="card-title"><span class="emoji">🔐</span> Ключевые требования</div>
+            <ul class="clean orange">
+              <li>Криптозащита каналов и данных там, где это требуется моделью угроз и законом.</li>
+              <li>Использование сертифицированных средств защиты для регулируемых систем.</li>
+              <li>Регистрация событий безопасности: входы, изменения прав, ошибки, попытки доступа.</li>
+              <li>Мониторинг, реагирование, резервное копирование и восстановление работоспособности.</li>
+              <li>Разграничение доступа и контроль действий администраторов.</li>
+            </ul>
+          </div>
+          <div class="timeline" style="grid-column: 1 / -1;">
+            <div class="step"><h3>Определить объект</h3><p>понять, какие системы критичны для медицинской помощи и обработки данных.</p></div>
+            <div class="step"><h3>Оценить угрозы</h3><p>описать возможные атаки, сбои, нарушителей и последствия.</p></div>
+            <div class="step"><h3>Внедрить меры</h3><p>настроить защиту, журналы, резервирование, криптографию, доступы.</p></div>
+            <div class="step"><h3>Контролировать</h3><p>проверять события, актуальность мер, инциденты и выполнение регламентов.</p></div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>КИИ · категорирование · сертифицированные средства · журналирование</span><span>Слайд 7 / 10</span></footer>
+      </article>
+
+      <!-- Slide 8 -->
+      <article class="slide" data-title="Локальные акты">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 08 · документы организации</p>
+            <h2>Внутренние документы</h2>
+            <p class="subtitle">Федеральные требования становятся рабочими только после закрепления в локальных актах: правилах доступа, инструкциях, регламентах и приказах организации.</p>
+          </div>
+          <div class="slide-icon">📄</div>
+        </header>
+        <div class="content">
+          <div class="doc-grid">
+            <div class="doc-card"><div class="doc-icon">🛡️</div><strong>Политика ИБ</strong><span>общие цели, принципы, роли, обязанности и модель управления безопасностью.</span></div>
+            <div class="doc-card"><div class="doc-icon">👤</div><strong>Положение о ПДн</strong><span>состав данных, цели обработки, права субъектов, меры защиты и сроки хранения.</span></div>
+            <div class="doc-card"><div class="doc-icon">📘</div><strong>Инструкции сотрудников</strong><span>что можно и нельзя делать с данными, рабочими станциями, почтой и носителями.</span></div>
+            <div class="doc-card"><div class="doc-icon">🔑</div><strong>Регламенты доступа</strong><span>выдача, изменение, блокировка прав; принцип минимально необходимого доступа.</span></div>
+            <div class="doc-card"><div class="doc-icon">🚨</div><strong>Порядок реагирования</strong><span>как сообщать об инциденте, кому передавать информацию, какие действия запрещены.</span></div>
+            <div class="doc-card"><div class="doc-icon">🧾</div><strong>Журналы и акты</strong><span>учет ознакомления, выдачи прав, носителей, проверок и событий безопасности.</span></div>
+          </div>
+          <div class="grid-2">
+            <div class="card green">
+              <div class="card-title"><span class="emoji">✍️</span> Обязательность под подпись</div>
+              <ul class="clean">
+                <li>Сотрудник должен быть ознакомлен с локальными актами до работы с данными.</li>
+                <li>Подпись подтверждает, что правила доведены и понятны.</li>
+                <li>Обучение и инструктажи нужно повторять при изменениях и для новых работников.</li>
+              </ul>
+            </div>
+            <div class="card orange">
+              <div class="card-title"><span class="emoji">📌</span> Что проверяют на практике</div>
+              <ul class="clean orange">
+                <li>Есть ли документы и соответствуют ли реальным процессам.</li>
+                <li>Назначены ли ответственные лица и владельцы систем.</li>
+                <li>Соблюдаются ли правила доступа, хранения, удаления и передачи данных.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer"><span>Локальные акты превращают закон в ежедневные правила работы</span><span>Слайд 8 / 10</span></footer>
+      </article>
+
+      <!-- Slide 9 -->
+      <article class="slide" data-title="Ответственность">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 09 · последствия нарушений</p>
+            <h2>Административная и уголовная ответственность</h2>
+            <p class="subtitle">Нарушения в сфере ПДн, медицинской тайны и компьютерной информации могут повлечь штрафы, дисциплинарные меры, уголовную ответственность и репутационные потери.</p>
+          </div>
+          <div class="slide-icon">⚠️</div>
+        </header>
+        <div class="content responsibility-grid">
+          <div class="card orange">
+            <div class="card-title"><span class="emoji">💰</span> Административные штрафы</div>
+            <div class="penalty-card">
+              <strong>Ориентир для обучения: до 500 тыс. ₽ и выше</strong>
+              <p class="body-text">По отдельным составам нарушений законодательства о ПДн штрафы для организаций и должностных лиц могут достигать сотен тысяч рублей; для крупных и повторных утечек действуют существенно более высокие санкции. Точный размер зависит от статьи, статуса нарушителя, масштаба и повторности.</p>
+            </div>
+            <ul class="clean orange" style="margin-top: 14px;">
+              <li>Неправомерный сбор, хранение, использование или распространение ПДн.</li>
+              <li>Нарушение порядка уведомлений и реагирования на утечки.</li>
+              <li>Отсутствие локальных актов, контроля доступа и подтверждения выполнения мер.</li>
+            </ul>
+          </div>
+          <div class="card red">
+            <div class="card-title"><span class="emoji">⚖️</span> Уголовно-правовые риски</div>
+            <div class="article-list">
+              <div class="article-item"><b>137</b><span>Нарушение неприкосновенности частной жизни, незаконное собирание или распространение сведений.</span></div>
+              <div class="article-item"><b>272</b><span>Неправомерный доступ к компьютерной информации, если он повлек последствия.</span></div>
+              <div class="article-item"><b>273</b><span>Создание, использование или распространение вредоносных программ.</span></div>
+              <div class="article-item"><b>274</b><span>Нарушение правил эксплуатации средств хранения, обработки или передачи компьютерной информации.</span></div>
+            </div>
+          </div>
+          <div class="callout" style="grid-column: 1 / -1;"><div class="callout-icon">❗</div><div><strong>Главный вывод:</strong><p>незнание закона не освобождает от ответственности. Безопасное поведение сотрудника — часть профессиональной обязанности, а не дополнительная опция.</p></div></div>
+        </div>
+        <footer class="slide-footer"><span>Дисциплинарная · административная · гражданская · уголовная ответственность</span><span>Слайд 9 / 10</span></footer>
+      </article>
+
+      <!-- Slide 10 -->
+      <article class="slide" data-title="Итоги">
+        <header class="slide-header">
+          <div>
+            <p class="kicker">Слайд 10 · резюме</p>
+            <h2>Что нужно запомнить</h2>
+            <p class="subtitle">Правовая база ИБ — это система требований, которая защищает пациента, медицинскую организацию и непрерывность оказания помощи.</p>
+          </div>
+          <div class="slide-icon">✅</div>
+        </header>
+        <div class="content">
+          <div class="takeaways">
+            <div class="takeaway"><div class="big">⚖️</div><strong>152-ФЗ, 323-ФЗ, 187-ФЗ</strong><p>основные законы определяют обработку ПДн, медицинскую тайну и безопасность критической инфраструктуры.</p></div>
+            <div class="takeaway"><div class="big">🤫</div><strong>Медтайна и ПДн</strong><p>сведения о здоровье и факт обращения требуют повышенной осторожности и законного основания для передачи.</p></div>
+            <div class="takeaway"><div class="big">🛡️</div><strong>ФСТЭК / ФСБ</strong><p>регуляторы задают технические и организационные требования: доступы, криптозащита, журналы, контроль.</p></div>
+            <div class="takeaway"><div class="big">👥</div><strong>Личная ответственность</strong><p>каждый сотрудник обязан соблюдать локальные акты, не раскрывать данные и сообщать об инцидентах.</p></div>
+          </div>
+          <div class="grid-2">
+            <div class="card green">
+              <div class="card-title"><span class="emoji">🧠</span> Мини-чеклист сотрудника</div>
+              <ul class="clean">
+                <li>Работать только под своей учетной записью.</li>
+                <li>Не копировать медданные в личные облака, мессенджеры и на личные носители.</li>
+                <li>Проверять адресата перед отправкой документов.</li>
+                <li>Немедленно сообщать о подозрительных письмах, утечках и ошибках доступа.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="card-title"><span class="emoji">➡️</span> Следующая тема</div>
+              <p class="body-text"><strong>Практические меры защиты ПДн и медицинской тайны:</strong> разграничение доступа, пароли и MFA, безопасная почта, работа с носителями, резервное копирование, реагирование на инциденты и культура ИБ.</p>
+              <div class="chips">
+                <span class="chip">доступы</span><span class="chip">MFA</span><span class="chip">почта</span><span class="chip orange">инциденты</span>
+              </div>
+            </div>
+          </div>
+          <div class="callout"><div class="callout-icon">📚</div><div><strong>Источники для актуализации:</strong><p>официальные тексты 152-ФЗ, 323-ФЗ, 187-ФЗ, КоАП РФ и УК РФ; документы ФСТЭК России по КИИ и документы ФСБ России по криптографической защите.</p></div></div>
+        </div>
+        <footer class="slide-footer"><span class="source-note">Учебный материал: перед применением в реальной проверке сверяйте редакции нормативных актов и локальные документы организации.</span><span>Слайд 10 / 10</span></footer>
+      </article>
+    </section>
+
+    <div class="progress" aria-hidden="true">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+  </main>
+
+  <nav class="nav" aria-label="Навигация по презентации">
+    <button id="prevBtn" type="button">← Предыдущий</button>
+    <div class="dots" id="dots"></div>
+    <button id="nextBtn" type="button">Следующий →</button>
+  </nav>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const dotsWrap = document.getElementById('dots');
+      const currentNum = document.getElementById('currentNum');
+      const totalNum = document.getElementById('totalNum');
+      const progressFill = document.getElementById('progressFill');
+      let current = 0;
+      let touchStartX = 0;
+
+      totalNum.textContent = slides.length;
+
+      const dots = slides.map((slide, index) => {
+        const dot = document.createElement('button');
+        dot.className = 'dot';
+        dot.type = 'button';
+        dot.setAttribute('aria-label', 'Перейти к слайду ' + (index + 1) + ': ' + (slide.dataset.title || ''));
+        dot.addEventListener('click', () => goTo(index));
+        dotsWrap.appendChild(dot);
+        return dot;
+      });
+
+      function goTo(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('active', i === current);
+          if (i === current) {
+            const content = slide.querySelector('.content');
+            if (content) content.scrollTop = 0;
+          }
+        });
+        dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === slides.length - 1;
+        currentNum.textContent = current + 1;
+        progressFill.style.width = (((current + 1) / slides.length) * 100).toFixed(2) + '%';
+        document.title = (current + 1) + '/' + slides.length + ' · ' + (slides[current].dataset.title || 'Презентация');
+      }
+
+      prevBtn.addEventListener('click', () => goTo(current - 1));
+      nextBtn.addEventListener('click', () => goTo(current + 1));
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') {
+          event.preventDefault();
+          goTo(current + 1);
+        }
+        if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+          event.preventDefault();
+          goTo(current - 1);
+        }
+        if (event.key === 'Home') goTo(0);
+        if (event.key === 'End') goTo(slides.length - 1);
+      });
+
+      document.addEventListener('touchstart', (event) => {
+        touchStartX = event.changedTouches[0].screenX;
+      }, { passive: true });
+
+      document.addEventListener('touchend', (event) => {
+        const delta = event.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(delta) > 55) goTo(current + (delta < 0 ? 1 : -1));
+      }, { passive: true });
+
+      goTo(0);
+    }());
+  </script>
+</body>
+</html>
